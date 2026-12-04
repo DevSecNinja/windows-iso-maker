@@ -5,7 +5,7 @@
     GUID              = 'd8121641-afde-49bf-adf4-cedab60dac30'
     Author            = 'DevSecNinja'
     CompanyName       = 'DevSecNinja'
-    Copyright         = '(c) DevSecNinja. All rights reserved.'
+    Copyright         = '(c) 2026 Jean-Paul van Ravensberg. Licensed under the MIT License.'
     Description       = 'Downloads a Windows 11 base ISO (via a pinned, runtime-fetched Fido), offline-services it with DISM to remove documented, citation-backed bloatware and apply documented registry tweaks, then repackages a bootable, compressed per-architecture ISO artifact.'
 
     # PowerShell 7+ is primary; 5.1 compatibility is validated for DISM-dependent paths.
