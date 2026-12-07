@@ -18,16 +18,16 @@ The entire `out/` directory for each architecture — the compressed ISO, `SHA25
 
 ## Enabling it
 
-Set these **repository variables** (Settings → Secrets and variables → Actions → *Variables*).
+Set these **repository variables** (Settings → Secrets and variables → Actions → _Variables_).
 They are non-secret configuration; the actual authentication is done via OIDC.
 
-| Variable | Purpose |
-|----------|---------|
-| `AZURE_STORAGE_ACCOUNT` | Target storage account name |
-| `AZURE_STORAGE_CONTAINER` | Target blob container name |
-| `AZURE_CLIENT_ID` | App registration (federated identity) client id |
-| `AZURE_TENANT_ID` | Entra tenant id |
-| `AZURE_SUBSCRIPTION_ID` | Subscription id |
+| Variable                  | Purpose                                         |
+| ------------------------- | ----------------------------------------------- |
+| `AZURE_STORAGE_ACCOUNT`   | Target storage account name                     |
+| `AZURE_STORAGE_CONTAINER` | Target blob container name                      |
+| `AZURE_CLIENT_ID`         | App registration (federated identity) client id |
+| `AZURE_TENANT_ID`         | Entra tenant id                                 |
+| `AZURE_SUBSCRIPTION_ID`   | Subscription id                                 |
 
 If `AZURE_STORAGE_ACCOUNT` **and** `AZURE_STORAGE_CONTAINER` are both set, the workflow logs in
 with `azure/login` (OIDC) and runs `az storage blob upload-batch --auth-mode login`. Otherwise

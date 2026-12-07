@@ -18,14 +18,15 @@ in `vendor/fido/VERSION` (FR-031).
 **Runner**: `windows-latest`.
 
 **Contract**:
-| Aspect | Requirement |
-|--------|-------------|
-| Purpose | PSScriptAnalyzer + Pester v5 only; **no** ISO download/build |
-| Steps | checkout → install pinned `Pester` v5 + `PSScriptAnalyzer` → run PSScriptAnalyzer with `PSScriptAnalyzerSettings.psd1` → run Pester (NUnit output) → publish results |
-| Gate | Any lint error or failing test fails the job and blocks merge (FR-013) |
+
+| Aspect       | Requirement                                                                                                                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose      | PSScriptAnalyzer + Pester v5 only; **no** ISO download/build                                                                                                                                               |
+| Steps        | checkout → install pinned `Pester` v5 + `PSScriptAnalyzer` → run PSScriptAnalyzer with `PSScriptAnalyzerSettings.psd1` → run Pester (NUnit output) → publish results                                       |
+| Gate         | Any lint error or failing test fails the job and blocks merge (FR-013)                                                                                                                                     |
 | Catalog gate | `Catalog.Schema.Tests.ps1` runs here → undocumented tweak, or one missing an `Action`/`Citation`/`EvidenceGrade`, or a grade-3 entry with `DefaultEnabled=true`, fails CI (FR-009, FR-026, SC-004, SC-010) |
-| SBOM | Generate the repository/tooling SBOM (CycloneDX) via `anchore/sbom-action` (SHA-pinned) and upload it as an artifact (FR-029) |
-| Duration | Minutes; must not perform heavy build |
+| SBOM         | Generate the repository/tooling SBOM (CycloneDX) via `anchore/sbom-action` (SHA-pinned) and upload it as an artifact (FR-029)                                                                              |
+| Duration     | Minutes; must not perform heavy build                                                                                                                                                                      |
 
 **Never** runs the full ISO build (that is `build-image.yml` only).
 
@@ -37,16 +38,17 @@ in `vendor/fido/VERSION` (FR-031).
 (FR-012, US2 scenario 4).
 
 **Inputs** (`workflow_dispatch`):
-| Input | Type | Default | Purpose |
-|-------|------|---------|---------|
-| `edition` | string | `Pro` | Windows edition |
-| `language` | string | `en-US` | Display language |
-| `release` | string | `latest` | Windows release |
-| `profile` | choice | `default` | `minimal`/`default`/`aggressive` catalog subset (FR-024) |
-| `enable_catalog_id` | string | `''` | Comma-separated ids to force-enable (opt-in Edge/OneDrive/WSL, FR-024) |
-| `disable_catalog_id` | string | `''` | Comma-separated ids to force-disable |
-| `skip_heavy_build` | boolean | `false` | Preview-only path (FR-014) |
-| `boot_test` | boolean | `false` | Opt-in VM boot validation (FR-023) |
+
+| Input                | Type    | Default   | Purpose                                                                |
+| -------------------- | ------- | --------- | ---------------------------------------------------------------------- |
+| `edition`            | string  | `Pro`     | Windows edition                                                        |
+| `language`           | string  | `en-US`   | Display language                                                       |
+| `release`            | string  | `latest`  | Windows release                                                        |
+| `profile`            | choice  | `default` | `minimal`/`default`/`aggressive` catalog subset (FR-024)               |
+| `enable_catalog_id`  | string  | `''`      | Comma-separated ids to force-enable (opt-in Edge/OneDrive/WSL, FR-024) |
+| `disable_catalog_id` | string  | `''`      | Comma-separated ids to force-disable                                   |
+| `skip_heavy_build`   | boolean | `false`   | Preview-only path (FR-014)                                             |
+| `boot_test`          | boolean | `false`   | Opt-in VM boot validation (FR-023)                                     |
 
 > There are no `remove_edge`/`remove_onedrive` inputs (FR-024): Edge/OneDrive removal is an
 > opt-in catalog entry enabled via `enable_catalog_id` (e.g. `remove-edge,remove-onedrive`).
@@ -55,12 +57,14 @@ in `vendor/fido/VERSION` (FR-031).
 `attestations: write` for provenance/OIDC (FR-028, FR-030).
 
 **Matrix**:
-| `arch` | `runs-on` | Requirement |
-|--------|-----------|-------------|
-| `amd64` | `windows-latest` | x64 build |
+
+| `arch`  | `runs-on`        | Requirement                                             |
+| ------- | ---------------- | ------------------------------------------------------- |
+| `amd64` | `windows-latest` | x64 build                                               |
 | `arm64` | `windows-11-arm` | **native** Windows-on-ARM runner (FR-004, Principle IV) |
 
 **Job contract (per matrix leg)**:
+
 1. Checkout.
 2. Install Windows ADK **Deployment Tools** (pinned version) — provides `oscdimg`.
    Documented in `docs/ci.md`; verify availability on `windows-11-arm`.
@@ -87,6 +91,7 @@ in `vendor/fido/VERSION` (FR-031).
    (FR-022, FR-029).
 
 **Constraints & risks** (also in plan.md / `docs/ci.md`):
+
 - **Disk**: base ISO (~5–7 GB) + extracted media + mounted image + output ISO can exceed
   `windows-latest` free space (~14 GB usable). The build cleans intermediates and fails fast
   on shortfall. `skip_heavy_build` keeps a green path when a full build is impractical.
@@ -112,6 +117,7 @@ prep), provenance/SBOM emission, and artifact upload around that shared call.
 ## Dependency updates
 
 `renovate.json5` (JSON5) governs dependency updates (FR-031, Principle VII):
+
 - Extends `config:recommended`, `helpers:pinGitHubActionDigests`, and the shared
   `github>DevSecNinja/.github//.renovate/*` presets (autoMerge, base, customManagers, groups,
   labels, packageRules, semanticCommits).

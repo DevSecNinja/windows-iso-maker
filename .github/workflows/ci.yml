@@ -1,3 +1,4 @@
+---
 name: CI
 
 # Fast quality gate that runs on EVERY change (FR-013, SC-005). It performs

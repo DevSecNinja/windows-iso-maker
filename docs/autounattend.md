@@ -9,10 +9,10 @@ The build generates an `Autounattend.xml` **dynamically from the same build conf
 
 Two different layers configure the image:
 
-| Layer | When | What it does |
-|-------|------|--------------|
-| DISM offline servicing | Image build time | Remove provisioned apps, apply registry hive tweaks, enable optional features (e.g. WSL). |
-| **Autounattend.xml** | Install / OOBE time | Select the edition + install target, skip OOBE prompts, set locale/keyboard/timezone, disk layout, create a local account **or present the Entra ID sign-in**, run first-logon/SetupComplete commands. |
+| Layer                  | When                | What it does                                                                                                                                                                                           |
+| ---------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| DISM offline servicing | Image build time    | Remove provisioned apps, apply registry hive tweaks, enable optional features (e.g. WSL).                                                                                                              |
+| **Autounattend.xml**   | Install / OOBE time | Select the edition + install target, skip OOBE prompts, set locale/keyboard/timezone, disk layout, create a local account **or present the Entra ID sign-in**, run first-logon/SetupComplete commands. |
 
 ## Why per-architecture
 
@@ -59,13 +59,13 @@ Set `Enabled = $false` to skip generation entirely and ship the stock Microsoft 
 
 `AccountMode` chooses how the first account is set up during OOBE:
 
-| Mode | Behaviour | Use it for |
-| --- | --- | --- |
-| `'local'` (default) | Creates the local admin account (`LocalAccountName`) and hides the online-account screens. Fully hands-off — no sign-in required. | Standalone / gaming PCs, lab images. |
-| `'entra'` (aliases `entraid`, `azuread`) | Does **not** create a local account. Leaves the *"Set up for work or school"* sign-in visible (and allows Wi-Fi setup) so you sign in with your **Entra ID** identity, which **joins Entra ID (Azure AD)** and **auto-enrolls into Intune** where configured. | Managed / corporate devices. |
+| Mode                                     | Behaviour                                                                                                                                                                                                                                                     | Use it for                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `'local'` (default)                      | Creates the local admin account (`LocalAccountName`) and hides the online-account screens. Fully hands-off — no sign-in required.                                                                                                                             | Standalone / gaming PCs, lab images. |
+| `'entra'` (aliases `entraid`, `azuread`) | Does **not** create a local account. Leaves the _"Set up for work or school"_ sign-in visible (and allows Wi-Fi setup) so you sign in with your **Entra ID** identity, which **joins Entra ID (Azure AD)** and **auto-enrolls into Intune** where configured. | Managed / corporate devices.         |
 
 > **Entra join is interactive by design.** A real Entra join needs credentials, so this mode
-> *prepares* OOBE to present the Entra sign-in instead of forcing a local account — you still type
+> _prepares_ OOBE to present the Entra sign-in instead of forcing a local account — you still type
 > your credentials once. A fully silent, zero-touch Entra join requires **Windows Autopilot** or a
 > **provisioning package (PPKG)**, which are out of scope for the answer file.
 
@@ -79,7 +79,7 @@ You can also set it per build without editing the config:
 ## Fully-automated install (edition + partition + key)
 
 The `windowsPE` pass specifies a complete `ImageInstall/OSImage` block so Windows Setup runs the
-install phase **hands-off** — no interactive *"which edition?"*, *"where to install?"*, or product-key
+install phase **hands-off** — no interactive _"which edition?"_, _"where to install?"_, or product-key
 pages. This matters on **Windows 11 24H2**, whose redesigned Setup drops to the interactive pages
 whenever the install phase isn't fully specified:
 
@@ -91,16 +91,16 @@ whenever the install phase isn't fully specified:
 - **Disk formatting** — `DiskConfiguration/ModifyPartitions` formats each created partition: the ESP
   (partition 1) as **FAT32** and the Windows partition (partition 3) as **NTFS** (drive `C:`); the MSR
   (partition 2) is deliberately left unformatted. The FAT32 format on the ESP is required — without it
-  Setup installs Windows but then fails at the *Finalize / Update Boot Code* step
+  Setup installs Windows but then fails at the _Finalize / Update Boot Code_ step
   (`BFSVC ServicingBootFiles`, error `0x800703ED` = the volume has no recognized file system), because
   the bootloader cannot be written to an unformatted system partition. **Element order matters:** inside
   each `<ModifyPartition>` the children must follow the unattend schema sequence — in particular
-  `<Label>` (and `<Letter>`) must come *before* `<Format>`. The Windows unattend parser is
-  sequence-sensitive: an out-of-order `<Format>` is *silently dropped* (Setup neither errors nor
+  `<Label>` (and `<Letter>`) must come _before_ `<Format>`. The Windows unattend parser is
+  sequence-sensitive: an out-of-order `<Format>` is _silently dropped_ (Setup neither errors nor
   formats), leaving the ESP RAW and reproducing the `0x800703ED` Finalize failure even though the
   answer file "looks" correct. Microsoft's own sample and known-good answer files use
   `Order, PartitionID, Label, [Letter,] Format`.
-- **Key** — see the *Product key* section below. The key (if any) is applied in the **`windowsPE`**
+- **Key** — see the _Product key_ section below. The key (if any) is applied in the **`windowsPE`**
   UserData pass so 24H2 multi-edition media does not stop at the product-key page; the edition itself
   is also tagged by the image metadata above.
 
@@ -114,10 +114,10 @@ hard-fails (and is captured by the boot-test log harvest) instead of silently bl
 The image metadata (`ImageInstall/OSImage/InstallFrom/MetaData`, `/IMAGE/NAME` = e.g.
 `Windows 11 Pro`) that this tool always writes into the `windowsPE` pass tags which edition to apply.
 
-**On multi-edition consumer media (Home/Home N/Pro/Education/…), that metadata alone is *not* enough
-to stay hands-off:** Windows 11 24H2 Setup stops at the interactive *"enter a product key"* page
-unless the **`windowsPE`** pass also supplies a `<ProductKey>`. Selecting *"I don't have a product
-key"* there then fails with *"Setup has failed to validate the product key"*. So this tool writes any
+**On multi-edition consumer media (Home/Home N/Pro/Education/…), that metadata alone is _not_ enough
+to stay hands-off:** Windows 11 24H2 Setup stops at the interactive _"enter a product key"_ page
+unless the **`windowsPE`** pass also supplies a `<ProductKey>`. Selecting _"I don't have a product
+key"_ there then fails with _"Setup has failed to validate the product key"_. So this tool writes any
 configured key into the **`windowsPE`** UserData block
 (`Microsoft-Windows-Setup/UserData/ProductKey`) as a **bare `<Key>` element only**, where a generic
 key selects the edition and keeps the install hands-off — mirroring known-good community answer files
@@ -125,17 +125,17 @@ key selects the edition and keeps the install hands-off — mirroring known-good
 
 > ⚠️ Do **not** add `<WillShowUI>Never</WillShowUI>` to this `ProductKey` block. With it, if 24H2
 > Setup treats the generic key as not-yet-valid it cannot fall back to the page and hard-stops with
-> *"Setup has failed to validate the product key"* (this repo hit exactly that). The bare `<Key>`
+> _"Setup has failed to validate the product key"_ (this repo hit exactly that). The bare `<Key>`
 > form lets Setup accept the key and proceed.
 
 By **default** no key is configured: on multi-edition media Setup may prompt at the product-key page.
 Configure a key (e.g. `-UseGenericProductKey`) for a fully hands-off install.
 
 > ⚠️ **MAK / retail keys are validated ONLINE during Setup.** Windows 11 24H2+ Setup contacts
-> Microsoft to validate a *specific* (MAK or retail) key baked into `windowsPE` UserData. If the
-> machine has no working network **or no DNS**, Setup hard-stops with *"Setup has failed to validate
-> the product key"* — even though the key and the media are correct. (A Hyper-V VM on the NAT
-> *Default Switch* often routes IP — `ping 8.8.8.8` works — yet cannot resolve names, which trips
+> Microsoft to validate a _specific_ (MAK or retail) key baked into `windowsPE` UserData. If the
+> machine has no working network **or no DNS**, Setup hard-stops with _"Setup has failed to validate
+> the product key"_ — even though the key and the media are correct. (A Hyper-V VM on the NAT
+> _Default Switch_ often routes IP — `ping 8.8.8.8` works — yet cannot resolve names, which trips
 > exactly this failure.) A **generic KMS client setup key (GVLK)** is **not** validated online, so it
 > installs hands-off with no connectivity. **Recommended for business editions:** build with
 > `-UseGenericProductKey` (bakes the edition's GVLK), then apply your genuine MAK/retail key **after**
@@ -149,11 +149,11 @@ Configure a key (e.g. `-UseGenericProductKey`) for a fully hands-off install.
 
 `ProductKey` controls whether (and which) `<ProductKey>` element is written into the `windowsPE` pass:
 
-| Value | Behaviour |
-| --- | --- |
-| `''` (default) / `'none'` | **No key.** On multi-edition media Setup may stop at the product-key page. |
-| `'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX'` | Apply that explicit key in `windowsPE`. A **MAK/retail** key is **validated online** during Setup (needs network + DNS); a **GVLK** is not. Prefer the GVLK path above for offline hands-off installs. |
-| `'generic'` / `'auto'` | Apply the resolved `Edition`'s public **generic** key in `windowsPE` (non-activating; selects the edition, skips the key page, **no online validation**). This is the **retail generic** key for Home (consumer media) or the **GVLK / KMS client** key for business editions (Pro, Education, Enterprise, ... — business/volume media). The key class must match the media: a volume/GVLK key is rejected on retail media and vice-versa. |
+| Value                             | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `''` (default) / `'none'`         | **No key.** On multi-edition media Setup may stop at the product-key page.                                                                                                                                                                                                                                                                                                                                                                 |
+| `'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX'` | Apply that explicit key in `windowsPE`. A **MAK/retail** key is **validated online** during Setup (needs network + DNS); a **GVLK** is not. Prefer the GVLK path above for offline hands-off installs.                                                                                                                                                                                                                                     |
+| `'generic'` / `'auto'`            | Apply the resolved `Edition`'s public **generic** key in `windowsPE` (non-activating; selects the edition, skips the key page, **no online validation**). This is the **retail generic** key for Home (consumer media) or the **GVLK / KMS client** key for business editions (Pro, Education, Enterprise, ... — business/volume media). The key class must match the media: a volume/GVLK key is rejected on retail media and vice-versa. |
 
 The `build.ps1` / `Invoke-IsoBuild` / `Invoke-QuickBootTest.ps1` `-UseGenericProductKey` switch is a
 shorthand that sets `ProductKey = 'generic'` for the resolved edition. It is **mutually exclusive**

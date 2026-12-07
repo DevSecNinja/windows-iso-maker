@@ -43,21 +43,21 @@ Invoke-PostInstallSetup -Profile aggressive -WhatIf
 
 ## What each catalog action does online
 
-| Catalog `Action`        | Offline (ISO build)                          | Online (post-install)                                                                 |
-|-------------------------|----------------------------------------------|----------------------------------------------------------------------------------------|
-| `SetRegistry` (machine) | Writes the offline `SOFTWARE`/`SYSTEM` hive  | Writes live `HKLM\SOFTWARE` / `HKLM\SYSTEM`                                             |
-| `SetRegistry` (per-user)| Writes the offline `DEFAULT` hive            | Writes the **current user** (`HKCU`) **and** the default-user template (`C:\Users\Default\NTUSER.DAT`), so both you and every new profile get it |
-| `RemoveAppx`            | De-provisions in the image                   | **De-provisions** (new profiles) **and uninstalls** it for the **current user**        |
-| `RemoveCapability`      | `dism /Image:` remove                        | `dism /online` remove                                                                  |
-| `EnableOptionalFeature` / `AddCapability` | `dism /Image:` (staged)   | `dism /online` (a **reboot** may be required to finish, e.g. WSL — see [wsl.md](wsl.md)) |
-| `RegisterScheduledTask` | Stages the payload into the image and arms a first-boot `RunOnce` to register it | **Registers the task immediately** into the `\WindowsIsoMaker` folder **and runs it once**, so devices already attached are handled straight away |
+| Catalog `Action`                          | Offline (ISO build)                                                              | Online (post-install)                                                                                                                             |
+| ----------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SetRegistry` (machine)                   | Writes the offline `SOFTWARE`/`SYSTEM` hive                                      | Writes live `HKLM\SOFTWARE` / `HKLM\SYSTEM`                                                                                                       |
+| `SetRegistry` (per-user)                  | Writes the offline `DEFAULT` hive                                                | Writes the **current user** (`HKCU`) **and** the default-user template (`C:\Users\Default\NTUSER.DAT`), so both you and every new profile get it  |
+| `RemoveAppx`                              | De-provisions in the image                                                       | **De-provisions** (new profiles) **and uninstalls** it for the **current user**                                                                   |
+| `RemoveCapability`                        | `dism /Image:` remove                                                            | `dism /online` remove                                                                                                                             |
+| `EnableOptionalFeature` / `AddCapability` | `dism /Image:` (staged)                                                          | `dism /online` (a **reboot** may be required to finish, e.g. WSL — see [wsl.md](wsl.md))                                                          |
+| `RegisterScheduledTask`                   | Stages the payload into the image and arms a first-boot `RunOnce` to register it | **Registers the task immediately** into the `\WindowsIsoMaker` folder **and runs it once**, so devices already attached are handled straight away |
 
 ### Settings that need a helper task
 
 Some settings cannot be written once and left alone, because Windows stores them **per device**
 rather than machine-wide. Mouse scroll direction is the clearest example: `FlipFlopWheel` lives
 under each mouse's own `Enum\HID\<instance>\Device Parameters` key — the same value Windows'
-*Scrolling direction* toggle writes — so applying it once only covers the mice connected at that
+_Scrolling direction_ toggle writes — so applying it once only covers the mice connected at that
 moment, and a mouse paired afterwards keeps scrolling the other way.
 
 Entries with `Action = RegisterScheduledTask` close that gap: they install a small payload plus a
@@ -72,7 +72,7 @@ schtasks /query /tn "\WindowsIsoMaker\" /fo list
 ```
 
 > A task running as SYSTEM is only visible to an **elevated** session — querying it as a normal
-> user returns *Access is denied*, not "not found".
+> user returns _Access is denied_, not "not found".
 
 These tasks are triggered by real Windows events (device arrival), never by polling — see
 [change-rationale.md](change-rationale.md#registerscheduledtask--settings-that-must-survive-new-devices)
@@ -93,19 +93,19 @@ leaves the entry unapplied and is recorded with its reason. See
 
 ## Parameters
 
-| Parameter            | Purpose                                                                                          |
-|----------------------|--------------------------------------------------------------------------------------------------|
-| `-Profile`           | One or more of `minimal` \| `default` \| `aggressive` \| `gaming` \| `opinionated` (UNIONed). Defaults to `default`. |
-| `-EnableCatalogId`   | Opt-in catalog ids to force-enable (e.g. `remove-edge`, `feature-wsl`).                          |
-| `-DisableCatalogId`  | Catalog ids to force-disable (explicit ids win).                                                 |
-| `-Architecture`      | `amd64` \| `arm64`. **Auto-detected** from the running OS when omitted.                          |
-| `-Scope`             | Where per-user tweaks/Appx removals land: `CurrentUser`, `FutureUsers`, or `Both` (default).     |
-| `-OutputDirectory`   | Where the run-report JSON is written. Defaults to `./out`.                                       |
-| `-NoReport`          | Do not write the run-report JSON (the object is still returned).                                 |
-| `-InstallWsl`        | After the catalog, advance the staged WSL + distribution install (multi-reboot; re-run until done). Attaches a `Wsl` result to the report. See [wsl.md](wsl.md). |
-| `-WslDistribution`   | Linux distribution to install when `-InstallWsl` is set (default `Debian`).                       |
-| `-WslAutoReboot`     | When `-InstallWsl` needs a reboot, restart the computer automatically instead of just asking.    |
-| `-WhatIf`            | Preview the full plan without changing anything.                                                 |
+| Parameter           | Purpose                                                                                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-Profile`          | One or more of `minimal` \| `default` \| `aggressive` \| `gaming` \| `opinionated` (UNIONed). Defaults to `default`.                                             |
+| `-EnableCatalogId`  | Opt-in catalog ids to force-enable (e.g. `remove-edge`, `feature-wsl`).                                                                                          |
+| `-DisableCatalogId` | Catalog ids to force-disable (explicit ids win).                                                                                                                 |
+| `-Architecture`     | `amd64` \| `arm64`. **Auto-detected** from the running OS when omitted.                                                                                          |
+| `-Scope`            | Where per-user tweaks/Appx removals land: `CurrentUser`, `FutureUsers`, or `Both` (default).                                                                     |
+| `-OutputDirectory`  | Where the run-report JSON is written. Defaults to `./out`.                                                                                                       |
+| `-NoReport`         | Do not write the run-report JSON (the object is still returned).                                                                                                 |
+| `-InstallWsl`       | After the catalog, advance the staged WSL + distribution install (multi-reboot; re-run until done). Attaches a `Wsl` result to the report. See [wsl.md](wsl.md). |
+| `-WslDistribution`  | Linux distribution to install when `-InstallWsl` is set (default `Debian`).                                                                                      |
+| `-WslAutoReboot`    | When `-InstallWsl` needs a reboot, restart the computer automatically instead of just asking.                                                                    |
+| `-WhatIf`           | Preview the full plan without changing anything.                                                                                                                 |
 
 ## Scope: current user vs. future profiles
 

@@ -65,22 +65,22 @@ the config file is the intended, documented way to configure a build.
 
 ## Validation rules
 
-| Field | Rule |
-|-------|------|
-| `Edition` | non-empty string |
-| `Language` | non-empty string |
-| `Release` | non-empty string (`latest` allowed) |
-| `Architecture` | one of `amd64`, `arm64` |
-| `Profile` | one of `minimal`, `default`, `aggressive` |
-| `Toggles` | hashtable; every key MUST be a catalog Id; values boolean |
-| `EnableCatalogId` / `DisableCatalogId` | every id MUST exist in the catalog |
-| `WorkingDirectory` / `OutputDirectory` | resolvable, creatable, writable |
-| `Autounattend` | hashtable; booleans are boolean; `processorArchitecture` is derived from `Architecture` (FR-027) |
-| `AzureUpload` | `$null`, or hashtable with non-empty `StorageAccount` + `Container` (FR-030) |
-| `BootTest` | boolean |
-| `CompressionFormat` | one of `zip`, `7z` |
-| `FidoPath` | resolvable file when a download is required |
-| `OscdimgPath` | resolvable file, or empty to auto-detect from ADK |
+| Field                                  | Rule                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `Edition`                              | non-empty string                                                                                 |
+| `Language`                             | non-empty string                                                                                 |
+| `Release`                              | non-empty string (`latest` allowed)                                                              |
+| `Architecture`                         | one of `amd64`, `arm64`                                                                          |
+| `Profile`                              | one of `minimal`, `default`, `aggressive`                                                        |
+| `Toggles`                              | hashtable; every key MUST be a catalog Id; values boolean                                        |
+| `EnableCatalogId` / `DisableCatalogId` | every id MUST exist in the catalog                                                               |
+| `WorkingDirectory` / `OutputDirectory` | resolvable, creatable, writable                                                                  |
+| `Autounattend`                         | hashtable; booleans are boolean; `processorArchitecture` is derived from `Architecture` (FR-027) |
+| `AzureUpload`                          | `$null`, or hashtable with non-empty `StorageAccount` + `Container` (FR-030)                     |
+| `BootTest`                             | boolean                                                                                          |
+| `CompressionFormat`                    | one of `zip`, `7z`                                                                               |
+| `FidoPath`                             | resolvable file when a download is required                                                      |
+| `OscdimgPath`                          | resolvable file, or empty to auto-detect from ADK                                                |
 
 > **Migration note (FR-024)**: the former `RemoveEdge` / `RemoveOneDrive` boolean fields have
 > been removed. Edge and OneDrive removal are now ordinary opt-in catalog entries
@@ -91,19 +91,19 @@ the config file is the intended, documented way to configure a build.
 
 Recognized env vars (prefix `WIM_`) map onto fields, e.g.:
 
-| Env var | Field |
-|---------|-------|
-| `WIM_EDITION` | `Edition` |
-| `WIM_LANGUAGE` | `Language` |
-| `WIM_RELEASE` | `Release` |
-| `WIM_ARCH` | `Architecture` |
-| `WIM_PROFILE` | `Profile` |
-| `WIM_ENABLE_CATALOG_ID` | `EnableCatalogId` (comma-separated) |
-| `WIM_DISABLE_CATALOG_ID` | `DisableCatalogId` (comma-separated) |
-| `WIM_OUTPUT_DIR` | `OutputDirectory` |
-| `WIM_BOOT_TEST` | `BootTest` |
-| `WIM_AZURE_STORAGE_ACCOUNT` | `AzureUpload.StorageAccount` |
-| `WIM_AZURE_STORAGE_CONTAINER` | `AzureUpload.Container` |
+| Env var                       | Field                                |
+| ----------------------------- | ------------------------------------ |
+| `WIM_EDITION`                 | `Edition`                            |
+| `WIM_LANGUAGE`                | `Language`                           |
+| `WIM_RELEASE`                 | `Release`                            |
+| `WIM_ARCH`                    | `Architecture`                       |
+| `WIM_PROFILE`                 | `Profile`                            |
+| `WIM_ENABLE_CATALOG_ID`       | `EnableCatalogId` (comma-separated)  |
+| `WIM_DISABLE_CATALOG_ID`      | `DisableCatalogId` (comma-separated) |
+| `WIM_OUTPUT_DIR`              | `OutputDirectory`                    |
+| `WIM_BOOT_TEST`               | `BootTest`                           |
+| `WIM_AZURE_STORAGE_ACCOUNT`   | `AzureUpload.StorageAccount`         |
+| `WIM_AZURE_STORAGE_CONTAINER` | `AzureUpload.Container`              |
 
 Secrets are never read from config files or logged (Principle VII); none are required for a
 build (Fido resolves public Microsoft URLs).

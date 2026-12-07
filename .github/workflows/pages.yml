@@ -1,3 +1,4 @@
+---
 name: Deploy site (GitHub Pages)
 
 # Publishes the static showcase + config-builder site under site/ to GitHub Pages.
@@ -11,7 +12,8 @@ name: Deploy site (GitHub Pages)
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
       - 'site/**'
       - 'config/catalog.*.psd1'

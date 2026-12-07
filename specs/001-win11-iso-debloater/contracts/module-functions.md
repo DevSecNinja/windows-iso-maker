@@ -14,16 +14,16 @@ Legend: **[Mutating]** = supports `-WhatIf`/`-Confirm` and is idempotent.
 
 Load and resolve the effective build configuration.
 
-| Parameter | Type | Validation | Default |
-|-----------|------|-----------|---------|
-| `Path` | string | file exists | `config/build.config.psd1` |
-| `Edition` | string | non-empty | (from file) |
-| `Language` | string | non-empty | (from file) |
-| `Release` | string | non-empty | (from file) |
-| `Architecture` | string | `ValidateSet('amd64','arm64')` | (from file) |
-| `Profile` | string | `ValidateSet('minimal','default','aggressive')` | `default` |
-| `EnableCatalogId` | string[] | ids exist in catalog | `@()` |
-| `DisableCatalogId` | string[] | ids exist in catalog | `@()` |
+| Parameter          | Type     | Validation                                      | Default                    |
+| ------------------ | -------- | ----------------------------------------------- | -------------------------- |
+| `Path`             | string   | file exists                                     | `config/build.config.psd1` |
+| `Edition`          | string   | non-empty                                       | (from file)                |
+| `Language`         | string   | non-empty                                       | (from file)                |
+| `Release`          | string   | non-empty                                       | (from file)                |
+| `Architecture`     | string   | `ValidateSet('amd64','arm64')`                  | (from file)                |
+| `Profile`          | string   | `ValidateSet('minimal','default','aggressive')` | `default`                  |
+| `EnableCatalogId`  | string[] | ids exist in catalog                            | `@()`                      |
+| `DisableCatalogId` | string[] | ids exist in catalog                            | `@()`                      |
 
 - **Precedence**: file defaults ← environment variables ← explicit parameters (params win).
   The config file is the **primary interface**; parameters exist only as optional last-mile
@@ -45,15 +45,15 @@ Load and resolve the effective build configuration.
 
 Wrapper over a pinned, runtime-fetched Fido to resolve and download the base ISO.
 
-| Parameter | Type | Validation | Default |
-|-----------|------|-----------|---------|
-| `Edition` | string | non-empty | `Pro` |
-| `Language` | string | non-empty | `en-US` |
-| `Release` | string | non-empty | `latest` |
-| `Architecture` | string | `ValidateSet('amd64','arm64')` | required |
-| `OutputPath` | string | writable dir | working dir |
-| `IsoPath` | string | path exists | — (override: skip download) |
-| `FidoPath` | string | file exists when set | `''` (empty = download pinned Fido) |
+| Parameter      | Type   | Validation                     | Default                             |
+| -------------- | ------ | ------------------------------ | ----------------------------------- |
+| `Edition`      | string | non-empty                      | `Pro`                               |
+| `Language`     | string | non-empty                      | `en-US`                             |
+| `Release`      | string | non-empty                      | `latest`                            |
+| `Architecture` | string | `ValidateSet('amd64','arm64')` | required                            |
+| `OutputPath`   | string | writable dir                   | working dir                         |
+| `IsoPath`      | string | path exists                    | — (override: skip download)         |
+| `FidoPath`     | string | file exists when set           | `''` (empty = download pinned Fido) |
 
 - **[Mutating]** downloads to disk (network + FS side effects).
 - **Returns**: `BaseImage` object with resolved `Release`, `Path`, `Sha256`, `Verified`.
@@ -72,9 +72,9 @@ Wrapper over a pinned, runtime-fetched Fido to resolve and download the base ISO
 Extract ISO media contents to a working directory (and, if needed, convert `install.esd`
 handling for servicing).
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `IsoPath` | string | file exists |
+| Parameter     | Type   | Validation   |
+| ------------- | ------ | ------------ |
+| `IsoPath`     | string | file exists  |
 | `Destination` | string | writable dir |
 
 - **[Mutating]** writes extracted media tree.
@@ -87,12 +87,12 @@ handling for servicing).
 
 Mount a specific image index for offline servicing.
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `ImagePath` | string | file exists |
-| `Index` | int | > 0 |
-| `MountPath` | string | writable dir |
-| `Edition` | string | — (resolve index by edition when Index not given) |
+| Parameter   | Type   | Validation                                        |
+| ----------- | ------ | ------------------------------------------------- |
+| `ImagePath` | string | file exists                                       |
+| `Index`     | int    | > 0                                               |
+| `MountPath` | string | writable dir                                      |
+| `Edition`   | string | — (resolve index by edition when Index not given) |
 
 - **[Mutating]** mounts the image (DISM).
 - **Returns**: `MountedImage` object.
@@ -106,14 +106,14 @@ Mount a specific image index for offline servicing.
 
 Data-driven dispatcher (FR-024/FR-025): routes a single `ChangeCatalogEntry` to the correct
 handler keyed by its `Action`, so adding a feature is a catalog edit and adding a new
-*category* is one new dispatcher branch — never a new pipeline parameter/switch.
+_category_ is one new dispatcher branch — never a new pipeline parameter/switch.
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `Entry` | object | valid `ChangeCatalogEntry` |
-| `MountPath` | string | dir exists |
-| `Architecture` | string | `ValidateSet('amd64','arm64')` |
-| `Config` | BuildConfiguration | — |
+| Parameter      | Type               | Validation                     |
+| -------------- | ------------------ | ------------------------------ |
+| `Entry`        | object             | valid `ChangeCatalogEntry`     |
+| `MountPath`    | string             | dir exists                     |
+| `Architecture` | string             | `ValidateSet('amd64','arm64')` |
+| `Config`       | BuildConfiguration | —                              |
 
 - **[Mutating]** applies the entry's effect to the mounted image.
 - **Action routing**: `RemoveAppx`/`RemoveCapability` → `Remove-Bloatware` handler;
@@ -132,12 +132,12 @@ handler keyed by its `Action`, so adding a feature is a catalog edit and adding 
 Appx/Capability **removal handler** invoked by `Invoke-CatalogEntry` for
 `Action=RemoveAppx`/`RemoveCapability` (also callable directly over a filtered catalog).
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `MountPath` | string | dir exists |
-| `Catalog` | object[] | entries |
-| `Architecture` | string | `ValidateSet('amd64','arm64')` |
-| `Config` | BuildConfiguration | — |
+| Parameter      | Type               | Validation                     |
+| -------------- | ------------------ | ------------------------------ |
+| `MountPath`    | string             | dir exists                     |
+| `Catalog`      | object[]           | entries                        |
+| `Architecture` | string             | `ValidateSet('amd64','arm64')` |
+| `Config`       | BuildConfiguration | —                              |
 
 - **[Mutating]** removes provisioned appx/capabilities via DISM.
 - **Returns**: `ChangeResult[]` (Applied/AlreadyApplied/NotApplicable/Skipped/Failed).
@@ -153,12 +153,12 @@ Appx/Capability **removal handler** invoked by `Invoke-CatalogEntry` for
 
 Apply registry-tweak catalog entries to the mounted image's offline hives.
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `MountPath` | string | dir exists |
-| `Catalog` | object[] | registry entries |
-| `Architecture` | string | `ValidateSet('amd64','arm64')` |
-| `Config` | BuildConfiguration | — |
+| Parameter      | Type               | Validation                     |
+| -------------- | ------------------ | ------------------------------ |
+| `MountPath`    | string             | dir exists                     |
+| `Catalog`      | object[]           | registry entries               |
+| `Architecture` | string             | `ValidateSet('amd64','arm64')` |
+| `Config`       | BuildConfiguration | —                              |
 
 - **[Mutating]** loads offline hives, sets/deletes values, unloads hives.
 - **Returns**: `ChangeResult[]`.
@@ -177,12 +177,12 @@ Additive handler invoked by `Invoke-CatalogEntry` for
 adds capabilities on the mounted image — e.g. WSL (`Microsoft-Windows-Subsystem-Linux` +
 `VirtualMachinePlatform`).
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `MountPath` | string | dir exists |
-| `Catalog` | object[] | feature/capability entries |
-| `Architecture` | string | `ValidateSet('amd64','arm64')` |
-| `Config` | BuildConfiguration | — |
+| Parameter      | Type               | Validation                     |
+| -------------- | ------------------ | ------------------------------ |
+| `MountPath`    | string             | dir exists                     |
+| `Catalog`      | object[]           | feature/capability entries     |
+| `Architecture` | string             | `ValidateSet('amd64','arm64')` |
+| `Config`       | BuildConfiguration | —                              |
 
 - **[Mutating]** enables optional features / adds capabilities via
   `Enable-WindowsOptionalFeature -Path <mount>` (and `Add-WindowsCapability -Path <mount>`).
@@ -203,12 +203,12 @@ adds capabilities on the mounted image — e.g. WSL (`Microsoft-Windows-Subsyste
 Render an `Autounattend.xml` from the build configuration, **per architecture** (FR-027),
 from a template under `templates/autounattend/`.
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `Config` | BuildConfiguration | — |
-| `Architecture` | string | `ValidateSet('amd64','arm64')` |
-| `OutputPath` | string | writable path |
-| `TemplatePath` | string | dir exists = `templates/autounattend/` |
+| Parameter      | Type               | Validation                             |
+| -------------- | ------------------ | -------------------------------------- |
+| `Config`       | BuildConfiguration | —                                      |
+| `Architecture` | string             | `ValidateSet('amd64','arm64')`         |
+| `OutputPath`   | string             | writable path                          |
+| `TemplatePath` | string             | dir exists = `templates/autounattend/` |
 
 - **[Mutating]** writes an `Autounattend.xml` (idempotent — same config yields same file).
 - **Returns**: path to the generated `Autounattend.xml`.
@@ -223,12 +223,12 @@ from a template under `templates/autounattend/`.
 Repackage the serviced media into a bootable UEFI ISO using `oscdimg`, with arch-correct
 boot data.
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `MediaRoot` | string | dir exists |
-| `Architecture` | string | `ValidateSet('amd64','arm64')` |
-| `OutputIsoPath` | string | writable path |
-| `OscdimgPath` | string | file exists (from ADK) |
+| Parameter          | Type   | Validation                               |
+| ------------------ | ------ | ---------------------------------------- |
+| `MediaRoot`        | string | dir exists                               |
+| `Architecture`     | string | `ValidateSet('amd64','arm64')`           |
+| `OutputIsoPath`    | string | writable path                            |
+| `OscdimgPath`      | string | file exists (from ADK)                   |
 | `AutounattendPath` | string | file exists (from `New-AutounattendXml`) |
 
 - **[Mutating]** writes a bootable `.iso` and a `SHA256SUMS` manifest beside it.
@@ -246,11 +246,11 @@ boot data.
 
 Compress the final ISO into a named archive artifact.
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `IsoPath` | string | file exists |
-| `OutputDirectory` | string | writable dir |
-| `Format` | string | `ValidateSet('zip','7z')` = `zip` |
+| Parameter         | Type   | Validation                        |
+| ----------------- | ------ | --------------------------------- |
+| `IsoPath`         | string | file exists                       |
+| `OutputDirectory` | string | writable dir                      |
+| `Format`          | string | `ValidateSet('zip','7z')` = `zip` |
 
 - **[Mutating]** writes archive.
 - **Returns**: `OutputImageArtifact` (archive path, sha256, size).
@@ -263,11 +263,11 @@ Compress the final ISO into a named archive artifact.
 
 Validate the produced image structurally (default) with optional VM boot test.
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `IsoPath` | string | file exists |
+| Parameter      | Type   | Validation                     |
+| -------------- | ------ | ------------------------------ |
+| `IsoPath`      | string | file exists                    |
 | `Architecture` | string | `ValidateSet('amd64','arm64')` |
-| `BootTest` | switch | — (opt-in) |
+| `BootTest`     | switch | — (opt-in)                     |
 
 - **Returns**: an integrity result object (`Structural` checks pass/fail per item; optional
   `Boot` result).
@@ -285,11 +285,11 @@ Derive an **Image BOM** from the RunReport (FR-029): CycloneDX JSON + a human-re
 Markdown enumerating every applied change (with its `Citation` + `EvidenceGrade`), the base
 image version + hash, and the pinned tool versions (Fido, ADK, PowerShell/Pester/PSSA).
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `RunReport` | RunReport | — |
-| `OutputDirectory` | string | writable dir |
-| `Format` | string[] | `ValidateSet('cyclonedx','markdown')` = both |
+| Parameter         | Type      | Validation                                   |
+| ----------------- | --------- | -------------------------------------------- |
+| `RunReport`       | RunReport | —                                            |
+| `OutputDirectory` | string    | writable dir                                 |
+| `Format`          | string[]  | `ValidateSet('cyclonedx','markdown')` = both |
 
 - **[Mutating]** writes the BOM file(s).
 - **Returns**: an `SBOM/ImageBOM` object (paths + summary).
@@ -306,13 +306,13 @@ image version + hash, and the pinned tool versions (Fido, ADK, PowerShell/Pester
 Orchestrator that runs the full pipeline; the single shared entry for local and CI
 (Principle V, FR-010).
 
-| Parameter | Type | Validation |
-|-----------|------|-----------|
-| `Config` | BuildConfiguration | — (or build from below) |
-| `ConfigPath` | string | file exists |
-| `Architecture` | string | `ValidateSet('amd64','arm64')` |
-| `SkipHeavyBuild` | switch | — (preview/CI-light path, FR-014) |
-| `BootTest` | switch | — |
+| Parameter        | Type               | Validation                        |
+| ---------------- | ------------------ | --------------------------------- |
+| `Config`         | BuildConfiguration | — (or build from below)           |
+| `ConfigPath`     | string             | file exists                       |
+| `Architecture`   | string             | `ValidateSet('amd64','arm64')`    |
+| `SkipHeavyBuild` | switch             | — (preview/CI-light path, FR-014) |
+| `BootTest`       | switch             | —                                 |
 
 - **[Mutating]** runs the whole build.
 - **Returns**: `RunReport`.

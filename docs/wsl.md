@@ -66,13 +66,13 @@ The command requires elevation for real runs and returns a result object with `D
 
 ### Servicing model: `-WslServicing`
 
-How WSL *itself* is obtained is selectable (the flag maps to `wsl --install` options):
+How WSL _itself_ is obtained is selectable (the flag maps to `wsl --install` options):
 
-| `-WslServicing` | Command | Engine | Notes |
-|---|---|---|---|
-| `Store` (default) | `wsl --install` | Modern WSL 2.x | **Auto-updates** via the Microsoft Store. Best for a normal dev machine. |
-| `WebDownload` | `wsl --install --web-download` | Modern WSL 2.x | Same engine from GitHub; no Store dependency. Best when the Store is blocked. |
-| `Inbox` | `wsl --install --inbox` | In-Windows component | Serviced by **Windows Update** (older engine). Hermetic/offline-friendly; matches an image that baked the WSL features. `wsl --update` is skipped for this mode. |
+| `-WslServicing`   | Command                        | Engine               | Notes                                                                                                                                                            |
+| ----------------- | ------------------------------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Store` (default) | `wsl --install`                | Modern WSL 2.x       | **Auto-updates** via the Microsoft Store. Best for a normal dev machine.                                                                                         |
+| `WebDownload`     | `wsl --install --web-download` | Modern WSL 2.x       | Same engine from GitHub; no Store dependency. Best when the Store is blocked.                                                                                    |
+| `Inbox`           | `wsl --install --inbox`        | In-Windows component | Serviced by **Windows Update** (older engine). Hermetic/offline-friendly; matches an image that baked the WSL features. `wsl --update` is skipped for this mode. |
 
 The natural split: **bake the inbox component offline in the image** (the `feature-wsl` /
 `feature-vmplatform` catalog entries), and use **`-WslServicing Store`** (the default) when running

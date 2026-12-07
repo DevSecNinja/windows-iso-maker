@@ -45,33 +45,33 @@ testing. All paths are repository-root relative per the plan's single-project la
 **Purpose**: Project skeleton, module scaffold, lint/test scaffolding, vendored tooling, and
 the local entry point — everything the rest of the work loads or is analyzed by.
 
-- [X] T001 Create the repository directory structure per plan (`src/WindowsIsoMaker/Public/`,
-  `src/WindowsIsoMaker/Private/`, `config/`, `templates/autounattend/`, `tests/`, `docs/`,
-  `vendor/fido/`, `.github/workflows/`)
-- [X] T002 [P] Create the pinned module manifest `src/WindowsIsoMaker/WindowsIsoMaker.psd1`
-  (fixed `ModuleVersion`, `PowerShellVersion` floor, `RootModule = 'WindowsIsoMaker.psm1'`,
-  and `FunctionsToExport` listing all 14 public functions — `Get-BuildConfiguration`,
-  `Get-Windows11Iso`, `Expand-WindowsImage`, `Mount-WindowsBuildImage`, `Invoke-CatalogEntry`,
-  `Remove-Bloatware`, `Set-RegistryTweaks`, `Enable-WindowsFeature`, `New-AutounattendXml`,
-  `New-BootableIso`, `Compress-BuildArtifact`, `Test-ImageIntegrity`, `Export-ImageBom`,
-  `Invoke-IsoBuild`; pin `RequiredModules`/documented minimums for Pester v5 + PSScriptAnalyzer)
-- [X] T003 [P] Create the module loader `src/WindowsIsoMaker/WindowsIsoMaker.psm1` that sets
-  `Set-StrictMode -Version Latest`, dot-sources every `Private/*.ps1` then `Public/*.ps1`,
-  and exports only the public functions
-- [X] T004 [P] Create `PSScriptAnalyzerSettings.psd1` at repo root (enable default rule set,
-  disallow aliases/positional-heavy calls, require approved verbs; used by both local runs
-  and `ci.yml`)
-- [X] T005 [P] Vendor pinned Fido under `vendor/fido/`: add `Fido.ps1` (record the pinned
-  upstream commit), `LICENSE` (GPLv3 preserved), and `VERSION` (pinned commit/tag +
-  upstream URL) per plan's GPLv3 isolation boundary
-- [X] T006 [P] Create the root entry script `build.ps1` (thin dispatcher: `Set-StrictMode`,
-  import `src/WindowsIsoMaker`, run the admin/elevation check, accept a `-ConfigPath`
-  parameter (default `config/build.config.psd1`) as the primary way to drive a build, forward
-  it plus any optional override parameters to `Invoke-IsoBuild`; no build logic inline per
-  Principle I/V)
-- [X] T007 [P] Create the Pester v5 test bootstrap `tests/PesterConfiguration.ps1` (v5
-  `New-PesterConfiguration`, NUnit output path, discovery of `tests/*.Tests.ps1`) plus
-  `tests/README.md` describing how to run tests locally
+- [x] T001 Create the repository directory structure per plan (`src/WindowsIsoMaker/Public/`,
+      `src/WindowsIsoMaker/Private/`, `config/`, `templates/autounattend/`, `tests/`, `docs/`,
+      `vendor/fido/`, `.github/workflows/`)
+- [x] T002 [P] Create the pinned module manifest `src/WindowsIsoMaker/WindowsIsoMaker.psd1`
+      (fixed `ModuleVersion`, `PowerShellVersion` floor, `RootModule = 'WindowsIsoMaker.psm1'`,
+      and `FunctionsToExport` listing all 14 public functions — `Get-BuildConfiguration`,
+      `Get-Windows11Iso`, `Expand-WindowsImage`, `Mount-WindowsBuildImage`, `Invoke-CatalogEntry`,
+      `Remove-Bloatware`, `Set-RegistryTweaks`, `Enable-WindowsFeature`, `New-AutounattendXml`,
+      `New-BootableIso`, `Compress-BuildArtifact`, `Test-ImageIntegrity`, `Export-ImageBom`,
+      `Invoke-IsoBuild`; pin `RequiredModules`/documented minimums for Pester v5 + PSScriptAnalyzer)
+- [x] T003 [P] Create the module loader `src/WindowsIsoMaker/WindowsIsoMaker.psm1` that sets
+      `Set-StrictMode -Version Latest`, dot-sources every `Private/*.ps1` then `Public/*.ps1`,
+      and exports only the public functions
+- [x] T004 [P] Create `PSScriptAnalyzerSettings.psd1` at repo root (enable default rule set,
+      disallow aliases/positional-heavy calls, require approved verbs; used by both local runs
+      and `ci.yml`)
+- [x] T005 [P] Vendor pinned Fido under `vendor/fido/`: add `Fido.ps1` (record the pinned
+      upstream commit), `LICENSE` (GPLv3 preserved), and `VERSION` (pinned commit/tag +
+      upstream URL) per plan's GPLv3 isolation boundary
+- [x] T006 [P] Create the root entry script `build.ps1` (thin dispatcher: `Set-StrictMode`,
+      import `src/WindowsIsoMaker`, run the admin/elevation check, accept a `-ConfigPath`
+      parameter (default `config/build.config.psd1`) as the primary way to drive a build, forward
+      it plus any optional override parameters to `Invoke-IsoBuild`; no build logic inline per
+      Principle I/V)
+- [x] T007 [P] Create the Pester v5 test bootstrap `tests/PesterConfiguration.ps1` (v5
+      `New-PesterConfiguration`, NUnit output path, discovery of `tests/*.Tests.ps1`) plus
+      `tests/README.md` describing how to run tests locally
 
 ---
 
@@ -83,87 +83,87 @@ that EVERY user story depends on.
 
 **⚠️ CRITICAL**: No user-story phase can begin until this phase is complete.
 
-- [X] T008 [P] Implement structured logging helper
-  `src/WindowsIsoMaker/Private/Write-BuildLog.ps1` (`[CmdletBinding()]`, level + message,
-  no secrets per Principle VII, comment-based help)
-- [X] T009 [P] Implement admin/elevation check
-  `src/WindowsIsoMaker/Private/Test-IsAdministrator.ps1` (returns bool; used to fail fast /
-  re-elevate)
-- [X] T010 [P] Implement DISM fallback wrapper
-  `src/WindowsIsoMaker/Private/Invoke-Dism.ps1` (validated array-arg `dism.exe` invocation,
-  no string-built shell injection; used where `Dism` module coverage is incomplete)
-- [X] T011 [P] Implement offline hive load helper
-  `src/WindowsIsoMaker/Private/Mount-OfflineRegistryHive.ps1` (`reg load` into a scoped temp
-  mount, returns mount key handle)
-- [X] T012 [P] Implement offline hive unload helper
-  `src/WindowsIsoMaker/Private/Dismount-OfflineRegistryHive.ps1` (`reg unload` with GC +
-  retry; unload guaranteed by callers in `finally`)
-- [X] T013 [P] Implement run-report writer
-  `src/WindowsIsoMaker/Private/New-RunReport.ps1` (assemble/serialize the `RunReport` object:
-  `ResolvedConfig`, `BaseImage`, `Applied[]`, `Skipped[]`, `Artifact`, `Integrity`,
-  `ToolVersions`, resolved `Autounattend`, `Bom`, optional `Provenance`, `Outcome`) per
-  data-model — FR-022/FR-027/FR-028/FR-029
-- [X] T014 Implement preconditions gate
-  `src/WindowsIsoMaker/Private/Test-BuildPrerequisite.ps1` (admin rights, `dism`/`oscdimg`
-  tooling, free disk space, valid config; throws actionable errors — FR-019). Depends on
-  T009, T010
-- [X] T015 [P] Implement catalog-selection resolver
-  `src/WindowsIsoMaker/Private/Resolve-CatalogSelection.ps1` (compute the effective enabled
-  catalog-id set from `Profile` baseline → config `Toggles` (`Id→bool`) →
-  `EnableCatalogId`/`DisableCatalogId`, explicit ids win; unknown id → terminating error;
-  returns the filtered `ChangeCatalogEntry[]`) — FR-024
-- [X] T016 [P] Write resolver tests FIRST in `tests/Resolve-CatalogSelection.Tests.ps1`
-  (profile baseline selects `DefaultEnabled=$true` entries; `Toggles` override on/off;
-  `EnableCatalogId` opt-in (e.g. `remove-edge`, `feature-wsl`); `DisableCatalogId` removal;
-  explicit ids win over profile/toggles; unknown id → terminating error) — FR-024/SC-011
-- [X] T017 Write change-catalog **schema v2** tests FIRST in `tests/Catalog.Schema.Tests.ps1`:
-  assert every entry across all catalog files has a non-empty `Action`
-  (`RemoveAppx`/`RemoveCapability`/`SetRegistry`/`EnableOptionalFeature`/`AddCapability`), an
-  `EvidenceGrade` (`1`/`2`/`3`), non-empty `Description`, `Rationale`, and a `Citation` (URL
-  or explicit `Unverified`); every `EvidenceGrade=3` (or `Unverified`) entry has
-  `DefaultEnabled=$false`; unique `Id`; non-empty `Arch` subset of `{amd64,arm64}`;
-  `SetRegistry` `Target` shape (Hive/Path/Name/Kind/Value) — validate against
-  [contracts/change-catalog.schema.json](./contracts/change-catalog.schema.json)
-  (FR-009/FR-026, SC-004/SC-010)
-- [X] T018 [P] Create provisioned-appx removal catalog `config/catalog.appx.psd1` (default
-  bloatware — Clipchamp, Bing News/Weather, Solitaire, Xbox extras, consumer Teams,
-  King/Candy-Crush titles — each with `Action=RemoveAppx`, `EvidenceGrade` (1–2),
-  `Description`/`Rationale`/`Citation`, `DefaultEnabled=$true`, `Reversible`, `Arch`) — FR-006
-- [X] T019 [P] Create Windows-capability/optional-feature catalog
-  `config/catalog.capabilities.psd1` (arch-scoped capability entries with
-  `Action=RemoveCapability`, each with What/Why/Citation + `EvidenceGrade`; PLUS the opt-in
-  **WSL** entries `feature-wsl` (`Action=EnableOptionalFeature`,
-  `Target='Microsoft-Windows-Subsystem-Linux'`) and `feature-vmplatform`
-  (`Target='VirtualMachinePlatform'`), both `DefaultEnabled=$false`, cited + graded, with a
-  Rationale/Reversal note that the WSL kernel + distro install online on first boot) —
-  FR-021/FR-025
-- [X] T020 [P] Create registry-tweak catalog `config/catalog.registry.psd1` (every entry
-  `Action=SetRegistry` + `EvidenceGrade`) including `reg-disable-recall` (Recall) and
-  `reg-disable-widgets` (Widgets) as `DefaultEnabled=$true` reversible grade-1 tweaks, plus
-  cited privacy/telemetry safe tweaks — each with What/Why/Citation and full `Target`
-  (Hive/Path/Name/Kind/Value) — FR-007
-- [X] T021 [P] Create the default build config **v2** `config/build.config.psd1`
-  (Edition=`Pro`, Language=`en-US`, Release=`latest`, Architecture=`amd64`, `Profile='default'`,
-  `Toggles=@{}`, `EnableCatalogId=@()`, `DisableCatalogId=@()`, an `Autounattend` block
-  (SkipOobe/BypassMsAccount/CreateLocalAccount/locale/keyboard/timezone/disk/FirstLogon/
-  SetupComplete), an `AzureUpload=$null` block, working/output dirs, `CompressionFormat`,
-  pinned `FidoPath`/`OscdimgPath`) — **no `RemoveEdge`/`RemoveOneDrive` fields** — per
-  [contracts/build-config.schema.md](./contracts/build-config.schema.md) — FR-024/FR-027/FR-030
-- [X] T022 Write config loader **v2** tests FIRST in `tests/Get-BuildConfiguration.Tests.ps1`
-  (config file is the primary interface; precedence: file defaults ← `WIM_*` env vars ←
-  explicit params; `-ConfigPath`/`WIM_CONFIG_PATH` loads an alternate config file; a second
-  saved profile file resolves independently; `Profile`/`Toggles`/`EnableCatalogId`/
-  `DisableCatalogId` resolve the effective set via `Resolve-CatalogSelection`; `Autounattend`
-  + `AzureUpload` sub-configs parsed; validation rejects bad arch/edition/profile and unknown
-  catalog ids; `WIM_PROFILE`/`WIM_ENABLE_CATALOG_ID`/`WIM_AZURE_*` env overrides applied; **no
-  `RemoveEdge`/`RemoveOneDrive` parameters exist**). Depends on T016
-- [X] T023 Implement `src/WindowsIsoMaker/Public/Get-BuildConfiguration.ps1` (config file is
-  the primary interface: load `config/build.config.psd1` by default or an alternate file via
-  `-Path`/`-ConfigPath` (alias) or `WIM_CONFIG_PATH`; parameters
-  `Profile`/`EnableCatalogId`/`DisableCatalogId` (no per-feature switches); apply `WIM_*` env
-  overrides then explicit params; call `Resolve-CatalogSelection` to attach the effective
-  enabled catalog-id set + resolved `Autounattend`/`AzureUpload`; validate; return a
-  `BuildConfiguration` object). Depends on T015, T021, T022
+- [x] T008 [P] Implement structured logging helper
+      `src/WindowsIsoMaker/Private/Write-BuildLog.ps1` (`[CmdletBinding()]`, level + message,
+      no secrets per Principle VII, comment-based help)
+- [x] T009 [P] Implement admin/elevation check
+      `src/WindowsIsoMaker/Private/Test-IsAdministrator.ps1` (returns bool; used to fail fast /
+      re-elevate)
+- [x] T010 [P] Implement DISM fallback wrapper
+      `src/WindowsIsoMaker/Private/Invoke-Dism.ps1` (validated array-arg `dism.exe` invocation,
+      no string-built shell injection; used where `Dism` module coverage is incomplete)
+- [x] T011 [P] Implement offline hive load helper
+      `src/WindowsIsoMaker/Private/Mount-OfflineRegistryHive.ps1` (`reg load` into a scoped temp
+      mount, returns mount key handle)
+- [x] T012 [P] Implement offline hive unload helper
+      `src/WindowsIsoMaker/Private/Dismount-OfflineRegistryHive.ps1` (`reg unload` with GC +
+      retry; unload guaranteed by callers in `finally`)
+- [x] T013 [P] Implement run-report writer
+      `src/WindowsIsoMaker/Private/New-RunReport.ps1` (assemble/serialize the `RunReport` object:
+      `ResolvedConfig`, `BaseImage`, `Applied[]`, `Skipped[]`, `Artifact`, `Integrity`,
+      `ToolVersions`, resolved `Autounattend`, `Bom`, optional `Provenance`, `Outcome`) per
+      data-model — FR-022/FR-027/FR-028/FR-029
+- [x] T014 Implement preconditions gate
+      `src/WindowsIsoMaker/Private/Test-BuildPrerequisite.ps1` (admin rights, `dism`/`oscdimg`
+      tooling, free disk space, valid config; throws actionable errors — FR-019). Depends on
+      T009, T010
+- [x] T015 [P] Implement catalog-selection resolver
+      `src/WindowsIsoMaker/Private/Resolve-CatalogSelection.ps1` (compute the effective enabled
+      catalog-id set from `Profile` baseline → config `Toggles` (`Id→bool`) →
+      `EnableCatalogId`/`DisableCatalogId`, explicit ids win; unknown id → terminating error;
+      returns the filtered `ChangeCatalogEntry[]`) — FR-024
+- [x] T016 [P] Write resolver tests FIRST in `tests/Resolve-CatalogSelection.Tests.ps1`
+      (profile baseline selects `DefaultEnabled=$true` entries; `Toggles` override on/off;
+      `EnableCatalogId` opt-in (e.g. `remove-edge`, `feature-wsl`); `DisableCatalogId` removal;
+      explicit ids win over profile/toggles; unknown id → terminating error) — FR-024/SC-011
+- [x] T017 Write change-catalog **schema v2** tests FIRST in `tests/Catalog.Schema.Tests.ps1`:
+      assert every entry across all catalog files has a non-empty `Action`
+      (`RemoveAppx`/`RemoveCapability`/`SetRegistry`/`EnableOptionalFeature`/`AddCapability`), an
+      `EvidenceGrade` (`1`/`2`/`3`), non-empty `Description`, `Rationale`, and a `Citation` (URL
+      or explicit `Unverified`); every `EvidenceGrade=3` (or `Unverified`) entry has
+      `DefaultEnabled=$false`; unique `Id`; non-empty `Arch` subset of `{amd64,arm64}`;
+      `SetRegistry` `Target` shape (Hive/Path/Name/Kind/Value) — validate against
+      [contracts/change-catalog.schema.json](./contracts/change-catalog.schema.json)
+      (FR-009/FR-026, SC-004/SC-010)
+- [x] T018 [P] Create provisioned-appx removal catalog `config/catalog.appx.psd1` (default
+      bloatware — Clipchamp, Bing News/Weather, Solitaire, Xbox extras, consumer Teams,
+      King/Candy-Crush titles — each with `Action=RemoveAppx`, `EvidenceGrade` (1–2),
+      `Description`/`Rationale`/`Citation`, `DefaultEnabled=$true`, `Reversible`, `Arch`) — FR-006
+- [x] T019 [P] Create Windows-capability/optional-feature catalog
+      `config/catalog.capabilities.psd1` (arch-scoped capability entries with
+      `Action=RemoveCapability`, each with What/Why/Citation + `EvidenceGrade`; PLUS the opt-in
+      **WSL** entries `feature-wsl` (`Action=EnableOptionalFeature`,
+      `Target='Microsoft-Windows-Subsystem-Linux'`) and `feature-vmplatform`
+      (`Target='VirtualMachinePlatform'`), both `DefaultEnabled=$false`, cited + graded, with a
+      Rationale/Reversal note that the WSL kernel + distro install online on first boot) —
+      FR-021/FR-025
+- [x] T020 [P] Create registry-tweak catalog `config/catalog.registry.psd1` (every entry
+      `Action=SetRegistry` + `EvidenceGrade`) including `reg-disable-recall` (Recall) and
+      `reg-disable-widgets` (Widgets) as `DefaultEnabled=$true` reversible grade-1 tweaks, plus
+      cited privacy/telemetry safe tweaks — each with What/Why/Citation and full `Target`
+      (Hive/Path/Name/Kind/Value) — FR-007
+- [x] T021 [P] Create the default build config **v2** `config/build.config.psd1`
+      (Edition=`Pro`, Language=`en-US`, Release=`latest`, Architecture=`amd64`, `Profile='default'`,
+      `Toggles=@{}`, `EnableCatalogId=@()`, `DisableCatalogId=@()`, an `Autounattend` block
+      (SkipOobe/BypassMsAccount/CreateLocalAccount/locale/keyboard/timezone/disk/FirstLogon/
+      SetupComplete), an `AzureUpload=$null` block, working/output dirs, `CompressionFormat`,
+      pinned `FidoPath`/`OscdimgPath`) — **no `RemoveEdge`/`RemoveOneDrive` fields** — per
+      [contracts/build-config.schema.md](./contracts/build-config.schema.md) — FR-024/FR-027/FR-030
+- [x] T022 Write config loader **v2** tests FIRST in `tests/Get-BuildConfiguration.Tests.ps1`
+      (config file is the primary interface; precedence: file defaults ← `WIM_*` env vars ←
+      explicit params; `-ConfigPath`/`WIM_CONFIG_PATH` loads an alternate config file; a second
+      saved profile file resolves independently; `Profile`/`Toggles`/`EnableCatalogId`/
+      `DisableCatalogId` resolve the effective set via `Resolve-CatalogSelection`; `Autounattend`
+  - `AzureUpload` sub-configs parsed; validation rejects bad arch/edition/profile and unknown
+    catalog ids; `WIM_PROFILE`/`WIM_ENABLE_CATALOG_ID`/`WIM_AZURE_*` env overrides applied; **no
+    `RemoveEdge`/`RemoveOneDrive` parameters exist**). Depends on T016
+- [x] T023 Implement `src/WindowsIsoMaker/Public/Get-BuildConfiguration.ps1` (config file is
+      the primary interface: load `config/build.config.psd1` by default or an alternate file via
+      `-Path`/`-ConfigPath` (alias) or `WIM_CONFIG_PATH`; parameters
+      `Profile`/`EnableCatalogId`/`DisableCatalogId` (no per-feature switches); apply `WIM_*` env
+      overrides then explicit params; call `Resolve-CatalogSelection` to attach the effective
+      enabled catalog-id set + resolved `Autounattend`/`AzureUpload`; validate; return a
+      `BuildConfiguration` object). Depends on T015, T021, T022
 
 **Checkpoint**: Module imports, catalog schema v2 tests pass, resolver + config load — user
 stories can begin.
@@ -185,95 +185,95 @@ are emitted, and the RunReport lists each change with citation + evidence grade.
 
 ### Tests for User Story 1 (write first, ensure they FAIL) ⚠️
 
-- [X] T024 [P] [US1] Write `tests/Get-Windows11Iso.Tests.ps1` (mocked Fido: arg mapping,
-  `IsoPath` override path, unavailable edition/lang/release combo → terminating error)
-- [X] T025 [P] [US1] Write `tests/Remove-Bloatware.Tests.ps1` (mocked
-  `Get-`/`Remove-AppxProvisionedPackage`: applies `RemoveAppx`/`RemoveCapability` entries,
-  `NotApplicable` skip when absent, `-WhatIf` no-op, arch filtering)
-- [X] T026 [P] [US1] Write `tests/Set-RegistryTweaks.Tests.ps1` (mocked hive load/unload +
-  `Set-ItemProperty`: Recall+Widgets applied, `-WhatIf` reports only, hives always unloaded
-  on failure)
-- [X] T027 [P] [US1] Write `tests/Enable-WindowsFeature.Tests.ps1` (mocked
-  `Enable-WindowsOptionalFeature`/`Add-WindowsCapability -Path`: enables optional features/
-  capabilities, `AlreadyApplied` idempotency, `-WhatIf` no-op, arch filtering, WSL entry is
-  opt-in) — FR-025
-- [X] T028 [P] [US1] Write `tests/Invoke-CatalogEntry.Tests.ps1` (Action routing:
-  `RemoveAppx`/`RemoveCapability`→`Remove-Bloatware`, `SetRegistry`→`Set-RegistryTweaks`,
-  `EnableOptionalFeature`/`AddCapability`→`Enable-WindowsFeature` (mocked handlers); unknown
-  `Action` throws; arch/idempotency/`-WhatIf` behavior is Action-agnostic) — FR-024/FR-025
-- [X] T029 [P] [US1] Write `tests/New-AutounattendXml.Tests.ps1` (`processorArchitecture`
-  differs amd64 vs arm64; OOBE-skip present; MS-account bypass + local-account default on and
-  toggleable; locale/keyboard/timezone/disk applied; template-driven; no secret written) —
-  FR-027
-- [X] T030 [P] [US1] Write `tests/Export-ImageBom.Tests.ps1` (BOM enumerates every `Applied`
-  change with `Citation` + `EvidenceGrade`; includes base image version/hash and pinned tool
-  versions; both CycloneDX + Markdown produced; derived solely from the RunReport) —
-  FR-029/SC-012
-- [X] T031 [P] [US1] Write `tests/Invoke-IsoBuild.Tests.ps1` (mocked pipeline: preconditions
-  gate blocks on failure; changes are driven per selected entry through `Invoke-CatalogEntry`;
-  `New-AutounattendXml` + `New-BootableIso` (Autounattend at root + SHA256SUMS) +
-  `Export-ImageBom` invoked; RunReport emitted)
-- [X] T032 [P] [US1] Write `tests/Test-ImageIntegrity.Tests.ps1` (missing boot file → fail;
-  structural checks; `BootTest` off by default)
+- [x] T024 [P] [US1] Write `tests/Get-Windows11Iso.Tests.ps1` (mocked Fido: arg mapping,
+      `IsoPath` override path, unavailable edition/lang/release combo → terminating error)
+- [x] T025 [P] [US1] Write `tests/Remove-Bloatware.Tests.ps1` (mocked
+      `Get-`/`Remove-AppxProvisionedPackage`: applies `RemoveAppx`/`RemoveCapability` entries,
+      `NotApplicable` skip when absent, `-WhatIf` no-op, arch filtering)
+- [x] T026 [P] [US1] Write `tests/Set-RegistryTweaks.Tests.ps1` (mocked hive load/unload +
+      `Set-ItemProperty`: Recall+Widgets applied, `-WhatIf` reports only, hives always unloaded
+      on failure)
+- [x] T027 [P] [US1] Write `tests/Enable-WindowsFeature.Tests.ps1` (mocked
+      `Enable-WindowsOptionalFeature`/`Add-WindowsCapability -Path`: enables optional features/
+      capabilities, `AlreadyApplied` idempotency, `-WhatIf` no-op, arch filtering, WSL entry is
+      opt-in) — FR-025
+- [x] T028 [P] [US1] Write `tests/Invoke-CatalogEntry.Tests.ps1` (Action routing:
+      `RemoveAppx`/`RemoveCapability`→`Remove-Bloatware`, `SetRegistry`→`Set-RegistryTweaks`,
+      `EnableOptionalFeature`/`AddCapability`→`Enable-WindowsFeature` (mocked handlers); unknown
+      `Action` throws; arch/idempotency/`-WhatIf` behavior is Action-agnostic) — FR-024/FR-025
+- [x] T029 [P] [US1] Write `tests/New-AutounattendXml.Tests.ps1` (`processorArchitecture`
+      differs amd64 vs arm64; OOBE-skip present; MS-account bypass + local-account default on and
+      toggleable; locale/keyboard/timezone/disk applied; template-driven; no secret written) —
+      FR-027
+- [x] T030 [P] [US1] Write `tests/Export-ImageBom.Tests.ps1` (BOM enumerates every `Applied`
+      change with `Citation` + `EvidenceGrade`; includes base image version/hash and pinned tool
+      versions; both CycloneDX + Markdown produced; derived solely from the RunReport) —
+      FR-029/SC-012
+- [x] T031 [P] [US1] Write `tests/Invoke-IsoBuild.Tests.ps1` (mocked pipeline: preconditions
+      gate blocks on failure; changes are driven per selected entry through `Invoke-CatalogEntry`;
+      `New-AutounattendXml` + `New-BootableIso` (Autounattend at root + SHA256SUMS) +
+      `Export-ImageBom` invoked; RunReport emitted)
+- [x] T032 [P] [US1] Write `tests/Test-ImageIntegrity.Tests.ps1` (missing boot file → fail;
+      structural checks; `BootTest` off by default)
 
 ### Implementation for User Story 1
 
-- [X] T033 [P] [US1] Implement `src/WindowsIsoMaker/Public/Get-Windows11Iso.ps1` (Fido
-  wrapper: array-built args, `IsoPath` override, hash/integrity recording, returns
-  `BaseImage`) — FR-001/FR-002/FR-020
-- [X] T034 [P] [US1] Implement `src/WindowsIsoMaker/Public/Expand-WindowsImage.ps1` (extract
-  ISO media to working dir, locate `sources/install.wim|.esd`)
-- [X] T035 [P] [US1] Implement `src/WindowsIsoMaker/Public/Mount-WindowsBuildImage.ps1`
-  (resolve edition→index, mount via DISM, return `MountedImage`, guard cleanup)
-- [X] T036 [US1] Implement `src/WindowsIsoMaker/Public/Remove-Bloatware.ps1` (handler for
-  `Action=RemoveAppx`/`RemoveCapability`: `SupportsShouldProcess`, apply catalog entries
-  filtered by arch, record `ChangeResult[]`). Depends on T010, T018, T019
-- [X] T037 [US1] Implement `src/WindowsIsoMaker/Public/Set-RegistryTweaks.ps1` (handler for
-  `Action=SetRegistry`: `SupportsShouldProcess`, load offline hives, apply registry entries
-  incl. Recall+Widgets, unload in `finally`, record `ChangeResult[]`). Depends on T011, T012,
-  T020
-- [X] T038 [US1] Implement `src/WindowsIsoMaker/Public/Enable-WindowsFeature.ps1` (handler for
-  `Action=EnableOptionalFeature`/`AddCapability`: `SupportsShouldProcess`, enable optional
-  features/add capabilities via `Enable-WindowsOptionalFeature -Path`/`Add-WindowsCapability
-  -Path`, `AlreadyApplied` idempotency, arch filtering, record `ChangeResult[]`). Depends on
-  T010, T019 — FR-025
-- [X] T039 [US1] Implement `src/WindowsIsoMaker/Public/Invoke-CatalogEntry.ps1` (Action
-  dispatcher: route each `ChangeCatalogEntry` by `Action` to `Remove-Bloatware` /
-  `Set-RegistryTweaks` / `Enable-WindowsFeature`; unknown `Action` → terminating error;
-  applies arch filtering, idempotency, `-WhatIf` uniformly; returns a `ChangeResult`). Depends
-  on T036, T037, T038 — FR-024/FR-025
-- [X] T040 [P] [US1] Create the per-arch Autounattend template(s) under
-  `templates/autounattend/` (e.g. `autounattend.xml.template` with tokenized
-  `processorArchitecture`, OOBE-skip, MS-account bypass + local-account, locale/keyboard/
-  timezone, disk layout, FirstLogon/SetupComplete placeholders) — FR-027
-- [X] T041 [P] [US1] Implement `src/WindowsIsoMaker/Public/New-AutounattendXml.ps1` (render
-  `Autounattend.xml` per architecture from `templates/autounattend/` + the `Autounattend`
-  sub-config: correct `processorArchitecture`, skip OOBE, MS-account bypass + local account
-  (default on, toggleable), locale/keyboard/timezone, disk, FirstLogon/SetupComplete; no
-  secret written; idempotent). Depends on T040 — FR-027
-- [X] T042 [P] [US1] Implement `src/WindowsIsoMaker/Public/New-BootableIso.ps1` (oscdimg
-  invocation with amd64 BIOS+UEFI boot data `etfsboot.com`+`efisys.bin`; place the generated
-  `Autounattend.xml` at the ISO root; emit a `SHA256SUMS` manifest beside the ISO; fail fast
-  if `oscdimg` missing) — FR-027/FR-028
-- [X] T043 [P] [US1] Implement `src/WindowsIsoMaker/Public/Compress-BuildArtifact.ps1`
-  (compress ISO, name `Windows11-<edition>-<arch>-<release>.<ext>`, compute sha256, return
-  `OutputImageArtifact`)
-- [X] T044 [P] [US1] Implement `src/WindowsIsoMaker/Public/Test-ImageIntegrity.ps1`
-  (structural checks: media readable, `sources/install.*` + DISM index integrity, required
-  amd64 boot files present) — FR-023 default path
-- [X] T045 [P] [US1] Implement `src/WindowsIsoMaker/Public/Export-ImageBom.ps1` (derive the
-  Image BOM from the RunReport: base image version + hash, pinned Fido/ADK/PowerShell/Pester/
-  PSSA versions, every applied change with its `Citation` + `EvidenceGrade`; emit CycloneDX
-  JSON + human-readable Markdown; read solely from the RunReport). Depends on T013 — FR-029
-- [X] T046 [US1] Implement `src/WindowsIsoMaker/Public/Invoke-IsoBuild.ps1` orchestrator
-  (`SupportsShouldProcess`: `Test-BuildPrerequisite` → `Get-Windows11Iso` → integrity →
-  `Expand-WindowsImage` → `Mount-WindowsBuildImage` → `Resolve-CatalogSelection` → for each
-  selected entry `Invoke-CatalogEntry` (dispatches Remove/Set/Enable) → dismount `-Save` →
-  `New-AutounattendXml` (per-arch) → `New-BootableIso` (Autounattend at root + `SHA256SUMS`) →
-  `Compress-BuildArtifact` → `Test-ImageIntegrity` → `New-RunReport` → `Export-ImageBom`).
-  Depends on T014, T023, T033–T045 — FR-010/FR-024/FR-027/FR-028/FR-029
-- [X] T047 [US1] Verify `FunctionsToExport` in `src/WindowsIsoMaker/WindowsIsoMaker.psd1`
-  covers all 14 public functions and that `Import-Module ./src/WindowsIsoMaker` succeeds
+- [x] T033 [P] [US1] Implement `src/WindowsIsoMaker/Public/Get-Windows11Iso.ps1` (Fido
+      wrapper: array-built args, `IsoPath` override, hash/integrity recording, returns
+      `BaseImage`) — FR-001/FR-002/FR-020
+- [x] T034 [P] [US1] Implement `src/WindowsIsoMaker/Public/Expand-WindowsImage.ps1` (extract
+      ISO media to working dir, locate `sources/install.wim|.esd`)
+- [x] T035 [P] [US1] Implement `src/WindowsIsoMaker/Public/Mount-WindowsBuildImage.ps1`
+      (resolve edition→index, mount via DISM, return `MountedImage`, guard cleanup)
+- [x] T036 [US1] Implement `src/WindowsIsoMaker/Public/Remove-Bloatware.ps1` (handler for
+      `Action=RemoveAppx`/`RemoveCapability`: `SupportsShouldProcess`, apply catalog entries
+      filtered by arch, record `ChangeResult[]`). Depends on T010, T018, T019
+- [x] T037 [US1] Implement `src/WindowsIsoMaker/Public/Set-RegistryTweaks.ps1` (handler for
+      `Action=SetRegistry`: `SupportsShouldProcess`, load offline hives, apply registry entries
+      incl. Recall+Widgets, unload in `finally`, record `ChangeResult[]`). Depends on T011, T012,
+      T020
+- [x] T038 [US1] Implement `src/WindowsIsoMaker/Public/Enable-WindowsFeature.ps1` (handler for
+      `Action=EnableOptionalFeature`/`AddCapability`: `SupportsShouldProcess`, enable optional
+      features/add capabilities via `Enable-WindowsOptionalFeature -Path`/`Add-WindowsCapability
+      -Path`, `AlreadyApplied` idempotency, arch filtering, record `ChangeResult[]`). Depends on
+      T010, T019 — FR-025
+- [x] T039 [US1] Implement `src/WindowsIsoMaker/Public/Invoke-CatalogEntry.ps1` (Action
+      dispatcher: route each `ChangeCatalogEntry` by `Action` to `Remove-Bloatware` /
+      `Set-RegistryTweaks` / `Enable-WindowsFeature`; unknown `Action` → terminating error;
+      applies arch filtering, idempotency, `-WhatIf` uniformly; returns a `ChangeResult`). Depends
+      on T036, T037, T038 — FR-024/FR-025
+- [x] T040 [P] [US1] Create the per-arch Autounattend template(s) under
+      `templates/autounattend/` (e.g. `autounattend.xml.template` with tokenized
+      `processorArchitecture`, OOBE-skip, MS-account bypass + local-account, locale/keyboard/
+      timezone, disk layout, FirstLogon/SetupComplete placeholders) — FR-027
+- [x] T041 [P] [US1] Implement `src/WindowsIsoMaker/Public/New-AutounattendXml.ps1` (render
+      `Autounattend.xml` per architecture from `templates/autounattend/` + the `Autounattend`
+      sub-config: correct `processorArchitecture`, skip OOBE, MS-account bypass + local account
+      (default on, toggleable), locale/keyboard/timezone, disk, FirstLogon/SetupComplete; no
+      secret written; idempotent). Depends on T040 — FR-027
+- [x] T042 [P] [US1] Implement `src/WindowsIsoMaker/Public/New-BootableIso.ps1` (oscdimg
+      invocation with amd64 BIOS+UEFI boot data `etfsboot.com`+`efisys.bin`; place the generated
+      `Autounattend.xml` at the ISO root; emit a `SHA256SUMS` manifest beside the ISO; fail fast
+      if `oscdimg` missing) — FR-027/FR-028
+- [x] T043 [P] [US1] Implement `src/WindowsIsoMaker/Public/Compress-BuildArtifact.ps1`
+      (compress ISO, name `Windows11-<edition>-<arch>-<release>.<ext>`, compute sha256, return
+      `OutputImageArtifact`)
+- [x] T044 [P] [US1] Implement `src/WindowsIsoMaker/Public/Test-ImageIntegrity.ps1`
+      (structural checks: media readable, `sources/install.*` + DISM index integrity, required
+      amd64 boot files present) — FR-023 default path
+- [x] T045 [P] [US1] Implement `src/WindowsIsoMaker/Public/Export-ImageBom.ps1` (derive the
+      Image BOM from the RunReport: base image version + hash, pinned Fido/ADK/PowerShell/Pester/
+      PSSA versions, every applied change with its `Citation` + `EvidenceGrade`; emit CycloneDX
+      JSON + human-readable Markdown; read solely from the RunReport). Depends on T013 — FR-029
+- [x] T046 [US1] Implement `src/WindowsIsoMaker/Public/Invoke-IsoBuild.ps1` orchestrator
+      (`SupportsShouldProcess`: `Test-BuildPrerequisite` → `Get-Windows11Iso` → integrity →
+      `Expand-WindowsImage` → `Mount-WindowsBuildImage` → `Resolve-CatalogSelection` → for each
+      selected entry `Invoke-CatalogEntry` (dispatches Remove/Set/Enable) → dismount `-Save` →
+      `New-AutounattendXml` (per-arch) → `New-BootableIso` (Autounattend at root + `SHA256SUMS`) →
+      `Compress-BuildArtifact` → `Test-ImageIntegrity` → `New-RunReport` → `Export-ImageBom`).
+      Depends on T014, T023, T033–T045 — FR-010/FR-024/FR-027/FR-028/FR-029
+- [x] T047 [US1] Verify `FunctionsToExport` in `src/WindowsIsoMaker/WindowsIsoMaker.psd1`
+      covers all 14 public functions and that `Import-Module ./src/WindowsIsoMaker` succeeds
 
 **Checkpoint**: Scenario C (default local amd64 build) works end-to-end via the dispatcher;
 US1 is independently demonstrable with Autounattend + SHA256SUMS + Image BOM.
@@ -290,35 +290,35 @@ with SLSA provenance + a `SHA256SUMS` manifest, optionally uploaded to Azure Blo
 named compressed artifacts (one per arch), arm64 built natively, per-ISO provenance +
 `SHA256SUMS`, and that a plain push does NOT trigger it.
 
-- [X] T048 [P] [US2] Add arm64 boot-data selection to
-  `src/WindowsIsoMaker/Public/New-BootableIso.ps1` (UEFI-only `bootaa64.efi` layout when
-  `Architecture=arm64`; Autounattend placement + `SHA256SUMS` behavior unchanged). Depends on
-  T042
-- [X] T049 [P] [US2] Add `tests/New-BootableIso.Tests.ps1` (mocked oscdimg: arch→boot-arg
-  selection for amd64 vs arm64; `Autounattend.xml` placed at ISO root; `SHA256SUMS` written;
-  missing oscdimg → actionable terminating error) — FR-027/FR-028
-- [X] T050 [US2] Create `docs/ci.md` (runner disk/time limits, ADK Deployment Tools install,
-  arm64 tooling verification, documented skip-heavy-build path, provenance/SBOM/Azure-upload
-  overview + artifact-size rationale)
-- [X] T051 [US2] Create `.github/workflows/build-image.yml` (`workflow_dispatch` ONLY; inputs
-  `edition`/`language`/`release`/`profile`/`enable_catalog_id`/`disable_catalog_id`/
-  `skip_heavy_build`/`boot_test` — **no `remove_edge`/`remove_onedrive` inputs**; matrix
-  `amd64`=`windows-latest`, `arm64`=`windows-11-arm`; `permissions: contents:read,
-  id-token:write, attestations:write`; SHA-pinned actions; steps: checkout → install ADK
-  Deployment Tools → disk check/fail-fast → `./build.ps1`/`Invoke-IsoBuild` with matrix arch
-  → `upload-artifact` one named artifact per arch + RunReport + Image BOM; `skip_heavy_build=
-  true` runs preview-only). Depends on T046, T048, T050 — FR-004/FR-012/FR-014/FR-015/FR-024
-- [X] T052 [US2] Add build provenance to `.github/workflows/build-image.yml`: publish the
-  `SHA256SUMS` manifest and attest each produced ISO with `actions/attest-build-provenance`
-  (SHA-pinned action) so consumers can `gh attestation verify`. Depends on T051 —
-  FR-028/SC-009
-- [X] T053 [US2] Add an optional Azure Blob upload job/step to
-  `.github/workflows/build-image.yml`: when `vars.AZURE_STORAGE_ACCOUNT` +
-  `vars.AZURE_STORAGE_CONTAINER` are set, OIDC `azure/login` (SHA-pinned; `AZURE_CLIENT_ID`/
-  `AZURE_TENANT_ID`/`AZURE_SUBSCRIPTION_ID` repo vars, **no stored secrets**) then
-  `az storage blob upload` of the compressed image + `SHA256SUMS` + BOM; otherwise fall back
-  to `actions/upload-artifact`; document the ~5–7 GB ISO artifact-size rationale in
-  `docs/ci.md`. Depends on T051 — FR-030
+- [x] T048 [P] [US2] Add arm64 boot-data selection to
+      `src/WindowsIsoMaker/Public/New-BootableIso.ps1` (UEFI-only `bootaa64.efi` layout when
+      `Architecture=arm64`; Autounattend placement + `SHA256SUMS` behavior unchanged). Depends on
+      T042
+- [x] T049 [P] [US2] Add `tests/New-BootableIso.Tests.ps1` (mocked oscdimg: arch→boot-arg
+      selection for amd64 vs arm64; `Autounattend.xml` placed at ISO root; `SHA256SUMS` written;
+      missing oscdimg → actionable terminating error) — FR-027/FR-028
+- [x] T050 [US2] Create `docs/ci.md` (runner disk/time limits, ADK Deployment Tools install,
+      arm64 tooling verification, documented skip-heavy-build path, provenance/SBOM/Azure-upload
+      overview + artifact-size rationale)
+- [x] T051 [US2] Create `.github/workflows/build-image.yml` (`workflow_dispatch` ONLY; inputs
+      `edition`/`language`/`release`/`profile`/`enable_catalog_id`/`disable_catalog_id`/
+      `skip_heavy_build`/`boot_test` — **no `remove_edge`/`remove_onedrive` inputs**; matrix
+      `amd64`=`windows-latest`, `arm64`=`windows-11-arm`; `permissions: contents:read,
+      id-token:write, attestations:write`; SHA-pinned actions; steps: checkout → install ADK
+      Deployment Tools → disk check/fail-fast → `./build.ps1`/`Invoke-IsoBuild` with matrix arch
+      → `upload-artifact` one named artifact per arch + RunReport + Image BOM; `skip_heavy_build=
+      true` runs preview-only). Depends on T046, T048, T050 — FR-004/FR-012/FR-014/FR-015/FR-024
+- [x] T052 [US2] Add build provenance to `.github/workflows/build-image.yml`: publish the
+      `SHA256SUMS` manifest and attest each produced ISO with `actions/attest-build-provenance`
+      (SHA-pinned action) so consumers can `gh attestation verify`. Depends on T051 —
+      FR-028/SC-009
+- [x] T053 [US2] Add an optional Azure Blob upload job/step to
+      `.github/workflows/build-image.yml`: when `vars.AZURE_STORAGE_ACCOUNT` +
+      `vars.AZURE_STORAGE_CONTAINER` are set, OIDC `azure/login` (SHA-pinned; `AZURE_CLIENT_ID`/
+      `AZURE_TENANT_ID`/`AZURE_SUBSCRIPTION_ID` repo vars, **no stored secrets**) then
+      `az storage blob upload` of the compressed image + `SHA256SUMS` + BOM; otherwise fall back
+      to `actions/upload-artifact`; document the ~5–7 GB ISO artifact-size rationale in
+      `docs/ci.md`. Depends on T051 — FR-030
 
 **Checkpoint**: Manual dispatch yields per-arch artifacts with provenance + checksums (and
 optional Azure upload); no auto-trigger on push/PR.
@@ -335,21 +335,21 @@ default-enabled entries fail CI; all Actions stay SHA-pinned via Renovate.
 grade-3 entry `DefaultEnabled=$true`, or breaking a test/lint rule); confirm the check fails
 (quickstart Scenario A). Push a compliant commit; confirm it passes.
 
-- [X] T054 [US3] Create `.github/workflows/ci.yml` (triggers `push` + `pull_request` on
-  `windows-latest`; SHA-pinned actions; install pinned Pester v5 + PSScriptAnalyzer; run
-  `Invoke-ScriptAnalyzer -Settings ./PSScriptAnalyzerSettings.psd1 -Recurse`; run Pester with
-  NUnit output; publish results; fail job on any lint error or test failure) — FR-013/SC-005
-- [X] T055 [US3] Add a repository/tooling SBOM step to `.github/workflows/ci.yml` using
-  `anchore/sbom-action` (SHA-pinned) producing a CycloneDX SBOM and uploading it as an
-  artifact. Depends on T054 — FR-029
-- [X] T056 [US3] Add negative-path assertions to `tests/Catalog.Schema.Tests.ps1` proving a
-  catalog entry missing `Action`/`EvidenceGrade`/`Citation`/`Description`/`Rationale` fails
-  the suite, AND that a grade-3 entry with `DefaultEnabled=$true` fails (documents the
-  merge-blocking evidence gate — FR-009/FR-026/SC-004/SC-010). Depends on T017
-- [X] T057 [US3] Verify `renovate.json5` at repo root governs dependency updates: extends the
-  shared `github>DevSecNinja/.github//.renovate/*` presets + `helpers:pinGitHubActionDigests`
-  (all GitHub Actions SHA-pinned) and a repo-local `customManager` (regex) tracking the pinned
-  pbatard/Fido tag in `vendor/fido/VERSION` via the `github-releases` datasource — FR-031
+- [x] T054 [US3] Create `.github/workflows/ci.yml` (triggers `push` + `pull_request` on
+      `windows-latest`; SHA-pinned actions; install pinned Pester v5 + PSScriptAnalyzer; run
+      `Invoke-ScriptAnalyzer -Settings ./PSScriptAnalyzerSettings.psd1 -Recurse`; run Pester with
+      NUnit output; publish results; fail job on any lint error or test failure) — FR-013/SC-005
+- [x] T055 [US3] Add a repository/tooling SBOM step to `.github/workflows/ci.yml` using
+      `anchore/sbom-action` (SHA-pinned) producing a CycloneDX SBOM and uploading it as an
+      artifact. Depends on T054 — FR-029
+- [x] T056 [US3] Add negative-path assertions to `tests/Catalog.Schema.Tests.ps1` proving a
+      catalog entry missing `Action`/`EvidenceGrade`/`Citation`/`Description`/`Rationale` fails
+      the suite, AND that a grade-3 entry with `DefaultEnabled=$true` fails (documents the
+      merge-blocking evidence gate — FR-009/FR-026/SC-004/SC-010). Depends on T017
+- [x] T057 [US3] Verify `renovate.json5` at repo root governs dependency updates: extends the
+      shared `github>DevSecNinja/.github//.renovate/*` presets + `helpers:pinGitHubActionDigests`
+      (all GitHub Actions SHA-pinned) and a repo-local `customManager` (regex) tracking the pinned
+      pbatard/Fido tag in `vendor/fido/VERSION` via the `github-releases` datasource — FR-031
 
 **Checkpoint**: CI runs lint + tests + evidence gate + SBOM on every change and blocks on
 failure; heavy build never runs here; dependencies stay pinned.
@@ -366,21 +366,21 @@ or enablement (OFF by default) works with zero new code — pure catalog selecti
 'feature-wsl'` (quickstart Scenario D); confirm the image reflects exactly those opt-in
 choices and nothing more, each recorded with citation + evidence grade + reversibility.
 
-- [X] T058 [P] [US4] Add the opt-in removal catalog entries `remove-edge` and `remove-onedrive`
-  (`Action=RemoveAppx`/`RemoveCapability`, `DefaultEnabled=$false`, `Citation`, `EvidenceGrade`,
-  `Reversible`+`Reversal`) to `config/catalog.appx.psd1` / `config/catalog.capabilities.psd1`
-  — FR-008/FR-024
-- [X] T059 [US4] Verify end-to-end opt-in enablement of `remove-edge`/`remove-onedrive`/
-  `feature-wsl` (and `feature-vmplatform`) via `Profile`/`Toggles`/`EnableCatalogId`, and that
-  the WSL entries carry the online-first-boot Rationale/Reversal note (no new
-  parameter/switch/code path — SC-011). Depends on T015, T019, T058 — FR-024/FR-025
-- [X] T060 [US4] Wire resolved edition/language/release/arch pass-through from
-  `Get-BuildConfiguration` through `src/WindowsIsoMaker/Public/Invoke-IsoBuild.ps1` into
-  `Get-Windows11Iso`/`New-AutounattendXml`/`New-BootableIso`. Depends on T046 — FR-002/FR-003
-- [X] T061 [P] [US4] Extend `tests/Get-BuildConfiguration.Tests.ps1` with customization cases
-  (non-default arch/language/release; `Profile=minimal|aggressive`; `Toggles` on/off;
-  `EnableCatalogId` enables only opt-in entries; defaults keep Edge/OneDrive/WSL absent from
-  the effective set; unknown catalog id → terminating error) — FR-024
+- [x] T058 [P] [US4] Add the opt-in removal catalog entries `remove-edge` and `remove-onedrive`
+      (`Action=RemoveAppx`/`RemoveCapability`, `DefaultEnabled=$false`, `Citation`, `EvidenceGrade`,
+      `Reversible`+`Reversal`) to `config/catalog.appx.psd1` / `config/catalog.capabilities.psd1`
+      — FR-008/FR-024
+- [x] T059 [US4] Verify end-to-end opt-in enablement of `remove-edge`/`remove-onedrive`/
+      `feature-wsl` (and `feature-vmplatform`) via `Profile`/`Toggles`/`EnableCatalogId`, and that
+      the WSL entries carry the online-first-boot Rationale/Reversal note (no new
+      parameter/switch/code path — SC-011). Depends on T015, T019, T058 — FR-024/FR-025
+- [x] T060 [US4] Wire resolved edition/language/release/arch pass-through from
+      `Get-BuildConfiguration` through `src/WindowsIsoMaker/Public/Invoke-IsoBuild.ps1` into
+      `Get-Windows11Iso`/`New-AutounattendXml`/`New-BootableIso`. Depends on T046 — FR-002/FR-003
+- [x] T061 [P] [US4] Extend `tests/Get-BuildConfiguration.Tests.ps1` with customization cases
+      (non-default arch/language/release; `Profile=minimal|aggressive`; `Toggles` on/off;
+      `EnableCatalogId` enables only opt-in entries; defaults keep Edge/OneDrive/WSL absent from
+      the effective set; unknown catalog id → terminating error) — FR-024
 
 **Checkpoint**: Non-default configs and opt-in Edge/OneDrive/WSL selection produce exactly the
 requested image with no new switches.
@@ -396,23 +396,23 @@ documented.
 **Independent Test**: Run Scenario B (`-WhatIf`) → Preview RunReport, no media changed; run
 Scenario C twice → second run reports `AlreadyApplied` and applies nothing new (Scenario E).
 
-- [X] T062 [US5] Implement `-WhatIf`/preview path in
-  `src/WindowsIsoMaker/Public/Invoke-IsoBuild.ps1` producing a RunReport with
-  `Outcome=Preview` and zero media changes (also drives `skip_heavy_build`). Depends on T046
-- [X] T063 [US5] Implement idempotency detection (read current state → mark `AlreadyApplied`)
-  in `src/WindowsIsoMaker/Public/Remove-Bloatware.ps1`,
-  `src/WindowsIsoMaker/Public/Set-RegistryTweaks.ps1`, and
-  `src/WindowsIsoMaker/Public/Enable-WindowsFeature.ps1`. Depends on T036, T037, T038 —
-  FR-017/SC-007
-- [X] T064 [US5] Add failure-path cleanup to
-  `src/WindowsIsoMaker/Public/Invoke-IsoBuild.ps1` (`finally`: dismount `-Discard`, unload
-  hives, surface terminating error, never present corrupt output as success). Depends on T046
-  — FR-005
-- [X] T065 [P] [US5] Add `Reversal` notes to every reversible entry across
-  `config/catalog.registry.psd1`, `config/catalog.appx.psd1`,
-  `config/catalog.capabilities.psd1` — FR-018
-- [X] T066 [P] [US5] Add `tests/Invoke-IsoBuild.Preview.Tests.ps1` (preview modifies nothing;
-  idempotent re-run applies zero changes; mid-build failure triggers cleanup)
+- [x] T062 [US5] Implement `-WhatIf`/preview path in
+      `src/WindowsIsoMaker/Public/Invoke-IsoBuild.ps1` producing a RunReport with
+      `Outcome=Preview` and zero media changes (also drives `skip_heavy_build`). Depends on T046
+- [x] T063 [US5] Implement idempotency detection (read current state → mark `AlreadyApplied`)
+      in `src/WindowsIsoMaker/Public/Remove-Bloatware.ps1`,
+      `src/WindowsIsoMaker/Public/Set-RegistryTweaks.ps1`, and
+      `src/WindowsIsoMaker/Public/Enable-WindowsFeature.ps1`. Depends on T036, T037, T038 —
+      FR-017/SC-007
+- [x] T064 [US5] Add failure-path cleanup to
+      `src/WindowsIsoMaker/Public/Invoke-IsoBuild.ps1` (`finally`: dismount `-Discard`, unload
+      hives, surface terminating error, never present corrupt output as success). Depends on T046
+      — FR-005
+- [x] T065 [P] [US5] Add `Reversal` notes to every reversible entry across
+      `config/catalog.registry.psd1`, `config/catalog.appx.psd1`,
+      `config/catalog.capabilities.psd1` — FR-018
+- [x] T066 [P] [US5] Add `tests/Invoke-IsoBuild.Preview.Tests.ps1` (preview modifies nothing;
+      idempotent re-run applies zero changes; mid-build failure triggers cleanup)
 
 **Checkpoint**: Preview, idempotency, and safe-failure guarantees are demonstrable.
 
@@ -423,31 +423,31 @@ Scenario C twice → second run reports `AlreadyApplied` and applies nothing new
 **Purpose**: Documentation (evidence grading, WSL, Autounattend, provenance/BOM, Azure upload)
 and end-to-end validation across all stories.
 
-- [X] T067 [P] Create `docs/usage.md` (quick-start, config-file-first interface, single-command
-  local build, `Profile`/`EnableCatalogId` examples) — SC-008
-- [X] T068 [P] Create `docs/change-rationale.md` (human-readable rendering of every catalog
-  entry's What/Why/Citation/**EvidenceGrade**/Reversal) — Principle II
-- [X] T069 [P] Create `docs/evidence-grading.md` (the 1/2/3 grading rubric — MS official /
-  reputable vendor / community — and the grade-3-may-not-be-DefaultEnabled gate) —
-  FR-026/SC-010
-- [X] T070 [P] Create `docs/wsl.md` (WSL as an opt-in catalog entry; offline enables
-  `Microsoft-Windows-Subsystem-Linux` + `VirtualMachinePlatform`; kernel + distro install
-  online on first boot) — FR-025
-- [X] T071 [P] Create `docs/autounattend.md` (per-arch `processorArchitecture`; OOBE skip;
-  MS-account bypass + local account default-on/toggleable; locale/keyboard/timezone; disk;
-  FirstLogon/SetupComplete) — FR-027
-- [X] T072 [P] Create `docs/provenance-bom.md` (verify `SHA256SUMS`; `gh attestation verify`
-  the SLSA provenance; read the Image BOM; locate the repo CycloneDX SBOM) — FR-028/FR-029
-- [X] T073 [P] Create `docs/azure-upload.md` (optional OIDC Azure Blob upload: required repo
-  vars, no stored secrets, fallback to workflow artifact, ~5–7 GB artifact-size rationale) —
-  FR-030
-- [X] T074 Run a clean `Invoke-ScriptAnalyzer -Settings ./PSScriptAnalyzerSettings.psd1
-  -Recurse` pass and resolve all findings across `src/`, `tests/`, `build.ps1`
-- [X] T075 Execute quickstart validation Scenarios A–G from
-  [quickstart.md](./quickstart.md) (incl. data-driven selection, provenance/BOM, and
-  Autounattend) and confirm each expected outcome (SC-001…SC-012)
-- [X] T076 [P] Update root `README.md` with a project overview and pointers to `docs/usage.md`,
-  `docs/ci.md`, `docs/evidence-grading.md`, and `docs/provenance-bom.md`
+- [x] T067 [P] Create `docs/usage.md` (quick-start, config-file-first interface, single-command
+      local build, `Profile`/`EnableCatalogId` examples) — SC-008
+- [x] T068 [P] Create `docs/change-rationale.md` (human-readable rendering of every catalog
+      entry's What/Why/Citation/**EvidenceGrade**/Reversal) — Principle II
+- [x] T069 [P] Create `docs/evidence-grading.md` (the 1/2/3 grading rubric — MS official /
+      reputable vendor / community — and the grade-3-may-not-be-DefaultEnabled gate) —
+      FR-026/SC-010
+- [x] T070 [P] Create `docs/wsl.md` (WSL as an opt-in catalog entry; offline enables
+      `Microsoft-Windows-Subsystem-Linux` + `VirtualMachinePlatform`; kernel + distro install
+      online on first boot) — FR-025
+- [x] T071 [P] Create `docs/autounattend.md` (per-arch `processorArchitecture`; OOBE skip;
+      MS-account bypass + local account default-on/toggleable; locale/keyboard/timezone; disk;
+      FirstLogon/SetupComplete) — FR-027
+- [x] T072 [P] Create `docs/provenance-bom.md` (verify `SHA256SUMS`; `gh attestation verify`
+      the SLSA provenance; read the Image BOM; locate the repo CycloneDX SBOM) — FR-028/FR-029
+- [x] T073 [P] Create `docs/azure-upload.md` (optional OIDC Azure Blob upload: required repo
+      vars, no stored secrets, fallback to workflow artifact, ~5–7 GB artifact-size rationale) —
+      FR-030
+- [x] T074 Run a clean `Invoke-ScriptAnalyzer -Settings ./PSScriptAnalyzerSettings.psd1
+      -Recurse` pass and resolve all findings across `src/`, `tests/`, `build.ps1`
+- [x] T075 Execute quickstart validation Scenarios A–G from
+      [quickstart.md](./quickstart.md) (incl. data-driven selection, provenance/BOM, and
+      Autounattend) and confirm each expected outcome (SC-001…SC-012)
+- [x] T076 [P] Update root `README.md` with a project overview and pointers to `docs/usage.md`,
+      `docs/ci.md`, `docs/evidence-grading.md`, and `docs/provenance-bom.md`
 
 ---
 

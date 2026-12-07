@@ -6,7 +6,7 @@ citation-backed system changes. The same code path runs locally and in GitHub Ac
 
 ## Architecture (the big picture)
 
-- **Thin dispatchers → single module.** `build.ps1` and `post-install.ps1` contain *no* build
+- **Thin dispatchers → single module.** `build.ps1` and `post-install.ps1` contain _no_ build
   logic; they import `src/WindowsIsoMaker` and forward to `Invoke-IsoBuild` /
   `Invoke-PostInstallSetup`. Local and CI runs share exactly one build path (never add CI-only
   logic that bypasses the module).
@@ -34,7 +34,7 @@ citation-backed system changes. The same code path runs locally and in GitHub Ac
   `EnableCatalogId`/`DisableCatalogId` (explicit ids win). Note the schema `Category` field is for
   display/grouping only — selection keys off the separate `Profiles` field.
 - **Offline vs online parity.** The `post-install.ps1` path (`Invoke-OnlinePostInstall`) applies
-  the *same* catalog to a running OS via `dism /online`, mirroring the offline build.
+  the _same_ catalog to a running OS via `dism /online`, mirroring the offline build.
 
 ## Non-negotiable convention: every change is documented
 

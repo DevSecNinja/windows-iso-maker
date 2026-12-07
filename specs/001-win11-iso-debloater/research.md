@@ -13,6 +13,7 @@ child script** from `Get-Windows11Iso`, passing `-Win 11`, `-Ed`, `-Lang`, `-Rel
 (and `-GetUrl` to resolve a URL for our own hash-verified download).
 
 **Rationale**:
+
 - Fido is the reference implementation for resolving official Microsoft download URLs
   without a Microsoft account, and is the source named in the spec (FR-001).
 - Fido is **GPLv3**. Keeping it as a standalone, separately invoked `.ps1` (not
@@ -20,14 +21,15 @@ child script** from `Get-Windows11Iso`, passing `-Win 11`, `-Ed`, `-Lang`, `-Rel
   module calls it as an external tool. We preserve Fido's `LICENSE` alongside it and cite
   it in `docs/` and `NOTICE`.
 - Pinning a commit satisfies reproducibility (Principle V) and supply-chain hygiene
-  (Principle VII); "latest release" is a *Windows* release resolved by Fido at build time,
+  (Principle VII); "latest release" is a _Windows_ release resolved by Fido at build time,
   not a Fido version bump.
 
 **Alternatives considered**:
-- *Fetch latest Fido at build time* — rejected: breaks pinning/determinism.
-- *Reimplement Microsoft download URL resolution ourselves* — rejected: brittle,
+
+- _Fetch latest Fido at build time_ — rejected: breaks pinning/determinism.
+- _Reimplement Microsoft download URL resolution ourselves_ — rejected: brittle,
   duplicates Fido's maintained logic, high maintenance cost.
-- *Require the user to supply a pre-downloaded ISO* — rejected as the default: violates
+- _Require the user to supply a pre-downloaded ISO_ — rejected as the default: violates
   FR-001/FR-011 (single command). Retained as an **optional `-IsoPath` override** for
   offline/air-gapped use and to let CI cache an ISO.
 
@@ -43,6 +45,7 @@ operations without reliable module parity, and to run integrity/cleanup ops
 (`/Cleanup-Image /StartComponentCleanup`).
 
 **Rationale**:
+
 - The module gives object output, native `-WhatIf`/`ShouldProcess` friendliness, and
   testability via `Mock` (Principle III), aligning with Principle I.
 - A validated `dism.exe` fallback covers gaps and PS 5.1/7 differences deterministically
@@ -50,8 +53,9 @@ operations without reliable module parity, and to run integrity/cleanup ops
   avoid injection (Principle VII).
 
 **Alternatives considered**:
-- *dism.exe only* — rejected: harder to mock/test, string-parsing output is fragile.
-- *Module only* — rejected: coverage gaps for some capability/ESD/cleanup operations.
+
+- _dism.exe only_ — rejected: harder to mock/test, string-parsing output is fragile.
+- _Module only_ — rejected: coverage gaps for some capability/ESD/cleanup operations.
 
 **Notes for cross-version**: `Mount-WindowsImage`/`Dismount-WindowsImage` require elevation
 and are available on both Windows PowerShell 5.1 and PowerShell 7 (via the `Dism` module
@@ -70,15 +74,17 @@ then `reg unload`. Wrap load/unload in `Mount-`/`Dismount-OfflineRegistryHive` p
 helpers with GC + retry on unload (a well-known handle-leak pitfall).
 
 **Rationale**:
+
 - Offline hive editing is the standard, supported way to preconfigure an image without
-  booting it. Loading the *image's* hives (not the host's live hives) keeps changes scoped
+  booting it. Loading the _image's_ hives (not the host's live hives) keeps changes scoped
   to the target (Principle VI) and never touches the host OS.
 - The default-user hive (`NTUSER.DAT`) is required for per-user policies like Widgets;
   machine policies (Recall) live in `SOFTWARE`.
 
 **Alternatives considered**:
-- *Editing live host registry* — rejected outright: wrong scope, violates Principle VI.
-- *Unattend.xml / provisioning packages only* — rejected as primary: less granular than
+
+- _Editing live host registry_ — rejected outright: wrong scope, violates Principle VI.
+- _Unattend.xml / provisioning packages only_ — rejected as primary: less granular than
   documented per-key tweaks, harder to cite per change. May be revisited for some settings.
 
 **Idempotency**: each tweak reads current value first; if already at target, it is recorded
@@ -90,6 +96,7 @@ as `AlreadyApplied`/skipped (FR-017). `-WhatIf` reports intended key/value witho
 
 **Decision**: Disable via documented, reversible registry/policy keys in
 `catalog.registry.psd1` with `DefaultEnabled=true`:
+
 - **Recall**: machine policy `DisableAIDataAnalysis` (per Microsoft's documented policy
   for turning off Recall snapshots). Cite Microsoft Learn.
 - **Widgets**: policy `AllowNewsAndInterests` / taskbar `TaskbarDa`, disabling the
@@ -101,7 +108,8 @@ plan's Complexity Tracking records this as a spec-mandated, documented exception
 "impactful defaults OFF". Every key carries What/Why/Citation per Principle II.
 
 **Alternatives considered**:
-- *Removing the Recall/Widgets components* — rejected: heavier, less reversible; policy
+
+- _Removing the Recall/Widgets components_ — rejected: heavier, less reversible; policy
   keys achieve the requirement conservatively.
 
 ---
@@ -110,6 +118,7 @@ plan's Complexity Tracking records this as a spec-mandated, documented exception
 
 **Decision**: Use `oscdimg.exe` from the Windows ADK **Deployment Tools** to author a
 bootable UEFI ISO. Boot data by architecture:
+
 - **amd64**: BIOS+UEFI El Torito with `boot/etfsboot.com` (BIOS) and
   `efi/microsoft/boot/efisys.bin` (UEFI), via `oscdimg -bootdata:2#...`.
 - **arm64**: UEFI-only; ensure `efi/boot/bootaa64.efi` is present in media; author
@@ -118,15 +127,17 @@ bootable UEFI ISO. Boot data by architecture:
 `New-BootableIso` selects the boot arguments based on the validated `Arch`.
 
 **Rationale**:
+
 - `oscdimg` is the Microsoft-supported tool that produces correctly bootable Windows media
   with proper El Torito boot catalog and UDF filesystem. There is no reliable pure-PS
   alternative (Complexity Tracking).
 - Getting boot data right per arch is the crux of FR-023 (bootable output).
 
 **Alternatives considered**:
-- *`Add-` third-party ISO libs / genisoimage / mkisofs* — rejected: inconsistent Windows
+
+- _`Add-` third-party ISO libs / genisoimage / mkisofs_ — rejected: inconsistent Windows
   UEFI boot support; unsupported for Windows install media.
-- *PowerShell-only ISO creation (IMAPI2FS)* — rejected: does not reliably set the UEFI boot
+- _PowerShell-only ISO creation (IMAPI2FS)_ — rejected: does not reliably set the UEFI boot
   entries needed for Windows Setup media.
 
 **ADK dependency**: documented in `docs/ci.md`. CI installs only the Deployment Tools
@@ -147,14 +158,16 @@ runners and locally (Principle V). GitHub `upload-artifact` also re-zips, but pr
 gives a single named deliverable and lets us hash it for the run report.
 
 **Alternatives considered**:
-- *7z only* — rejected as default: extra dependency; kept as optional.
-- *Uploading raw ISO* — allowed but not default; large and slower to upload.
+
+- _7z only_ — rejected as default: extra dependency; kept as optional.
+- _Uploading raw ISO_ — allowed but not default; large and slower to upload.
 
 ---
 
 ## 7. Image integrity validation (FR-023)
 
 **Decision**: `Test-ImageIntegrity` performs **structural checks by default**:
+
 1. ISO mounts / media tree is readable.
 2. `sources/install.wim` or `install.esd` present; `Get-WindowsImage` index integrity OK.
 3. Required boot files present per arch (`boot/bootmgr`, `efi/boot/bootx64.efi` for amd64 /
@@ -170,8 +183,9 @@ NEEDS CLARIFICATION — structural checks are the default gate; VM boot is opt-i
 checks are fast, deterministic, and CI-friendly.
 
 **Alternatives considered**:
-- *Always VM-boot* — rejected as default: nested-virt not guaranteed on hosted runners.
-- *No validation* — rejected: violates FR-023.
+
+- _Always VM-boot_ — rejected as default: nested-virt not guaranteed on hosted runners.
+- _No validation_ — rejected: violates FR-023.
 
 **Status**: Prior open NEEDS CLARIFICATION on FR-023 is **RESOLVED** (structural default +
 opt-in VM boot), matching the spec's FR-023 final text.
@@ -181,6 +195,7 @@ opt-in VM boot), matching the spec's FR-023 final text.
 ## 8. CI architecture — two workflows
 
 **Decision**:
+
 - `ci.yml` — triggers on `push` and `pull_request`. Runs on `windows-latest`. Steps:
   install pinned Pester v5 + PSScriptAnalyzer, run PSScriptAnalyzer with
   `PSScriptAnalyzerSettings.psd1`, run Pester with NUnit output, publish results. No ISO
@@ -196,9 +211,10 @@ commit/PR), FR-004 (native arm64), FR-014 (skip heavy build), FR-015 (artifact p
 Splitting keeps PR feedback fast while isolating the heavy, privileged build.
 
 **Alternatives considered**:
-- *Single workflow with conditionals* — rejected: harder to keep PRs fast and to guarantee
+
+- _Single workflow with conditionals_ — rejected: harder to keep PRs fast and to guarantee
   the full build never runs on ordinary commits.
-- *Emulated arm64 on x64* — rejected: violates FR-004/Principle IV.
+- _Emulated arm64 on x64_ — rejected: violates FR-004/Principle IV.
 
 **Runner limits research**: `windows-latest` provides limited free disk (~14 GB usable) and
 a 6 h job cap; base ISO + extraction + mount + output ISO approaches those limits, so the
@@ -218,7 +234,8 @@ and calls `Invoke-IsoBuild` with parameters/config — the exact path CI uses.
 **Rationale**: FR-010/FR-011 and Principle V: one shipped build path, no CI-only logic.
 
 **Alternatives considered**:
-- *Separate local vs CI scripts* — rejected: risks divergence (Principle V violation).
+
+- _Separate local vs CI scripts_ — rejected: risks divergence (Principle V violation).
 
 ---
 
@@ -238,7 +255,8 @@ language/paths). Returns a single resolved config object recorded in the run rep
 values); FR-022 (resolved config in report).
 
 **Alternatives considered**:
-- *JSON config* — viable; PSD1 chosen for native PowerShell typing and comments. Catalog
+
+- _JSON config_ — viable; PSD1 chosen for native PowerShell typing and comments. Catalog
   files may be PSD1 for authoring ergonomics with a JSON Schema mirror for validation.
 
 ---
@@ -251,7 +269,7 @@ extensible). A single private dispatcher `Invoke-CatalogEntry` routes each entry
 keyed by `Action` (`Remove-Bloatware`, `Set-RegistryTweaks`, `Enable-WindowsFeature`). Change
 selection is purely data-driven: `Profile` (`minimal`/`default`/`aggressive`) baseline, then a
 `Toggles` map (`Id -> bool`), then explicit `EnableCatalogId`/`DisableCatalogId` lists. Adding a
-feature = adding a catalog entry (zero new code, SC-011); adding a *category* = one new
+feature = adding a catalog entry (zero new code, SC-011); adding a _category_ = one new
 dispatcher branch.
 
 **Migration**: the dedicated `RemoveEdge`/`RemoveOneDrive` boolean parameters (and the
@@ -265,8 +283,9 @@ parameter proliferation; a data-driven catalog with an Action dispatcher keeps c
 stable as the catalog grows.
 
 **Alternatives considered**:
-- *Keep one switch per feature* — rejected: violates FR-024/Principle II; unbounded surface.
-- *`if/switch` on `Type` inside each pipeline function* — rejected: couples new Action types to
+
+- _Keep one switch per feature_ — rejected: violates FR-024/Principle II; unbounded surface.
+- _`if/switch` on `Type` inside each pipeline function_ — rejected: couples new Action types to
   pipeline edits; the dispatcher isolates that to one branch.
 
 ---
@@ -288,9 +307,10 @@ users are not surprised that an offline image cannot fully provision a distro.
 be catalog-driven and opt-in.
 
 **Alternatives considered**:
-- *Bundle a distro into the image* — rejected: large, licensing/versioning burden, and not the
+
+- _Bundle a distro into the image_ — rejected: large, licensing/versioning burden, and not the
   supported WSL provisioning path.
-- *A dedicated `-EnableWsl` switch* — rejected: FR-024 (no per-feature switches).
+- _A dedicated `-EnableWsl` switch_ — rejected: FR-024 (no per-feature switches).
 
 ---
 
@@ -309,9 +329,10 @@ settings from the same single source of truth. No password/secret is stored in t
 logs (Principle VII); a first-boot password flow is used where a credential is required.
 
 **Alternatives considered**:
-- *Hand-authored static XML per arch* — rejected: drifts from config, duplicates values, easy to
+
+- _Hand-authored static XML per arch_ — rejected: drifts from config, duplicates values, easy to
   desync amd64/arm64.
-- *Provisioning packages (PPKG) only* — rejected as primary: less transparent than a cited,
+- _Provisioning packages (PPKG) only_ — rejected as primary: less transparent than a cited,
   templated unattend for OOBE bypass; may complement later.
 
 ---
@@ -327,8 +348,9 @@ ISO. In CI, `build-image.yml` adds SLSA build provenance via `actions/attest-bui
 Provenance) — consumers must be able to independently verify authenticity + integrity (SC-009).
 
 **Alternatives considered**:
-- *Checksums only, no provenance* — rejected: does not prove who/what built the artifact.
-- *Third-party signing infra* — rejected as default: GitHub Artifact Attestations provide SLSA
+
+- _Checksums only, no provenance_ — rejected: does not prove who/what built the artifact.
+- _Third-party signing infra_ — rejected as default: GitHub Artifact Attestations provide SLSA
   provenance natively with OIDC, no key management.
 
 ---
@@ -345,9 +367,10 @@ version + hash, pinned Fido tag/commit and ADK version, and every applied change
 truth) guarantees it lists 100% of changes actually applied (SC-012), not an aspirational list.
 
 **Alternatives considered**:
-- *Recompute the applied set independently for the BOM* — rejected: risks divergence from what
+
+- _Recompute the applied set independently for the BOM_ — rejected: risks divergence from what
   was actually applied.
-- *SPDX* — viable; CycloneDX chosen for tooling fit (`anchore/sbom-action`, CycloneDX libs) and
+- _SPDX_ — viable; CycloneDX chosen for tooling fit (`anchore/sbom-action`, CycloneDX libs) and
   because the constitution names CycloneDX.
 
 ---
@@ -355,19 +378,21 @@ truth) guarantees it lists 100% of changes actually applied (SC-012), not an asp
 ## 16. Optional Azure Blob upload (OIDC)
 
 **Decision**: `build-image.yml` gains an optional publish path: when `vars.AZURE_STORAGE_ACCOUNT`
-+ `vars.AZURE_STORAGE_CONTAINER` are set, authenticate via OIDC `azure/login` (repo vars
-`AZURE_CLIENT_ID`/`AZURE_TENANT_ID`/`AZURE_SUBSCRIPTION_ID`, **no stored secrets**) and
-`az storage blob upload` the compressed image + `SHA256SUMS` + BOM. When not configured, fall
-back to `actions/upload-artifact` (FR-015).
+
+- `vars.AZURE_STORAGE_CONTAINER` are set, authenticate via OIDC `azure/login` (repo vars
+  `AZURE_CLIENT_ID`/`AZURE_TENANT_ID`/`AZURE_SUBSCRIPTION_ID`, **no stored secrets**) and
+  `az storage blob upload` the compressed image + `SHA256SUMS` + BOM. When not configured, fall
+  back to `actions/upload-artifact` (FR-015).
 
 **Rationale**: FR-030. A produced ISO (~5–7 GB) can strain GitHub artifact per-file/total size
 limits and retention caps, so an optional durable Azure target is offered; OIDC federation keeps
 it secretless. It remains fully optional so the default experience needs no Azure account.
 
 **Alternatives considered**:
-- *Stored storage keys/SAS as secrets* — rejected: violates secret hygiene (Principle VII); OIDC
+
+- _Stored storage keys/SAS as secrets_ — rejected: violates secret hygiene (Principle VII); OIDC
   federation avoids stored credentials.
-- *Always upload to Azure* — rejected: forces an Azure dependency; artifact fallback keeps the
+- _Always upload to Azure_ — rejected: forces an Azure dependency; artifact fallback keeps the
   default zero-config.
 
 ---
@@ -386,9 +411,10 @@ SHA-pinned; Renovate keeps the digests current.
 must be kept current via an automated mechanism.
 
 **Alternatives considered**:
-- *Dependabot* — viable; Renovate chosen for JSON5 support, shared presets already used across
+
+- _Dependabot_ — viable; Renovate chosen for JSON5 support, shared presets already used across
   DevSecNinja repos, and its custom-manager regex for the vendored Fido tag.
-- *Manual updates* — rejected: not sustainable, drifts from pinned/current requirement.
+- _Manual updates_ — rejected: not sustainable, drifts from pinned/current requirement.
 
 ---
 

@@ -34,12 +34,12 @@ See [docs/change-rationale.md](docs/change-rationale.md) and
 Most tools in this space fall into a few buckets. windows-iso-maker deliberately sits at the
 **offline, reproducible, auditable** end of the spectrum:
 
-| Other approach | Examples | Common trade-off | What windows-iso-maker does instead |
-|----------------|----------|------------------|--------------------------------------|
-| **Post-install debloaters** | Win11Debloat, CTT WinUtil, O&O ShutUp10, BloatyNosy | Run *per machine* after Setup, so the first boot still ships bloated and results drift between machines | Bakes changes into the image **offline**, so the very first boot is already clean and identical on every machine — nothing to run per device |
-| **Prebuilt "lite" ISOs** | Tiny11 & similar community spins | Opaque, hard to audit, can break Windows Update / servicing, and may bundle untrusted binaries | Starts from **official Microsoft media**, services it with **DISM** (servicing stays intact), and injects **no** third-party binaries |
-| **GUI image editors** | NTLite, MSMG Toolkit | Manual, GUI-driven, hard to reproduce or run in CI; some are closed-source/paid | **Config-file + code**: versionable, Pester-tested, runs unattended in GitHub Actions, MIT-licensed |
-| **Answer-file / USB tools** | Schneegans' unattend generator, Rufus | Automate the *unattended install* but don't do offline debloat or carry a documented change catalog | Combines **unattended install + offline debloat + provenance** in one pipeline |
+| Other approach              | Examples                                            | Common trade-off                                                                                        | What windows-iso-maker does instead                                                                                                          |
+| --------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Post-install debloaters** | Win11Debloat, CTT WinUtil, O&O ShutUp10, BloatyNosy | Run _per machine_ after Setup, so the first boot still ships bloated and results drift between machines | Bakes changes into the image **offline**, so the very first boot is already clean and identical on every machine — nothing to run per device |
+| **Prebuilt "lite" ISOs**    | Tiny11 & similar community spins                    | Opaque, hard to audit, can break Windows Update / servicing, and may bundle untrusted binaries          | Starts from **official Microsoft media**, services it with **DISM** (servicing stays intact), and injects **no** third-party binaries        |
+| **GUI image editors**       | NTLite, MSMG Toolkit                                | Manual, GUI-driven, hard to reproduce or run in CI; some are closed-source/paid                         | **Config-file + code**: versionable, Pester-tested, runs unattended in GitHub Actions, MIT-licensed                                          |
+| **Answer-file / USB tools** | Schneegans' unattend generator, Rufus               | Automate the _unattended install_ but don't do offline debloat or carry a documented change catalog     | Combines **unattended install + offline debloat + provenance** in one pipeline                                                               |
 
 On top of that, every build is **verifiable**: official media in, a documented change set applied,
 SHA256 + SLSA provenance + a CycloneDX SBOM and an Image BOM out — and each change is **cited,
@@ -85,17 +85,17 @@ subscription) instead of a custom ISO? Run the same catalog directly on the mach
 
 ## Documentation
 
-| Topic | Doc |
-|-------|-----|
-| Local usage & configuration | [docs/usage.md](docs/usage.md) |
-| Post-install (existing machine) | [docs/post-install.md](docs/post-install.md) |
-| Change catalog & rationale | [docs/change-rationale.md](docs/change-rationale.md) |
-| Evidence grading | [docs/evidence-grading.md](docs/evidence-grading.md) |
-| CI / GitHub Actions | [docs/ci.md](docs/ci.md) |
-| Autounattend.xml generation | [docs/autounattend.md](docs/autounattend.md) |
-| Windows Subsystem for Linux | [docs/wsl.md](docs/wsl.md) |
-| Provenance, checksums & BOM/SBOM | [docs/provenance-bom.md](docs/provenance-bom.md) |
-| Azure Blob upload | [docs/azure-upload.md](docs/azure-upload.md) |
+| Topic                            | Doc                                                  |
+| -------------------------------- | ---------------------------------------------------- |
+| Local usage & configuration      | [docs/usage.md](docs/usage.md)                       |
+| Post-install (existing machine)  | [docs/post-install.md](docs/post-install.md)         |
+| Change catalog & rationale       | [docs/change-rationale.md](docs/change-rationale.md) |
+| Evidence grading                 | [docs/evidence-grading.md](docs/evidence-grading.md) |
+| CI / GitHub Actions              | [docs/ci.md](docs/ci.md)                             |
+| Autounattend.xml generation      | [docs/autounattend.md](docs/autounattend.md)         |
+| Windows Subsystem for Linux      | [docs/wsl.md](docs/wsl.md)                           |
+| Provenance, checksums & BOM/SBOM | [docs/provenance-bom.md](docs/provenance-bom.md)     |
+| Azure Blob upload                | [docs/azure-upload.md](docs/azure-upload.md)         |
 
 ## Repository layout
 
