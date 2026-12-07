@@ -28,6 +28,7 @@ is opt-in and OFF by default. Dependencies are SHA-pinned and kept current by `r
 compatibility validated for DISM-dependent paths. `Set-StrictMode -Version Latest`.
 
 **Primary Dependencies**:
+
 - `Dism` PowerShell module cmdlets (`Mount-WindowsImage`, `Get-AppxProvisionedPackage`,
   `Remove-AppxProvisionedPackage`, `Add-`/`Remove-WindowsCapability`,
   `Enable-WindowsOptionalFeature`, `Dismount-WindowsImage`) with `dism.exe` fallback where
@@ -74,47 +75,47 @@ arm64), configurable edition/language/release.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 Verify this plan against the Windows ISO Maker Constitution (v1.1.0):
 
 - [x] **I. Modularity & PowerShell Best Practices** — PASS. All logic ships as functions in
-  the `WindowsIsoMaker` module (`.psm1`/`.psd1`), approved verbs + PascalCase,
-  comment-based help, `[CmdletBinding(SupportsShouldProcess)]`, typed/validated params,
-  `Set-StrictMode -Version Latest`, no aliases. `build.ps1` is a thin dispatcher only.
+      the `WindowsIsoMaker` module (`.psm1`/`.psd1`), approved verbs + PascalCase,
+      comment-based help, `[CmdletBinding(SupportsShouldProcess)]`, typed/validated params,
+      `Set-StrictMode -Version Latest`, no aliases. `build.ps1` is a thin dispatcher only.
 - [x] **II. Documentation-Backed System Changes (v1.1.0)** — PASS. Every appx/capability/
-  optional-feature/registry change lives in the data-driven catalog under `config/` with
-  Id/**Action**/Description (What)/Rationale (Why)/**Citation**/**EvidenceGrade**/Reversible/
-  DefaultEnabled/Arch. **Evidence-grade gate**: a grade-3 (community/forum) entry MUST have
-  `DefaultEnabled=false`; entries missing Citation or EvidenceGrade fail CI. The change model is
-  generalized (removals + additive enables like WSL) and selected by `Profile`/`Toggles`/
-  `EnableCatalogId`/`DisableCatalogId` via an `Action` dispatcher — **no per-feature switches**
-  (RemoveEdge/RemoveOneDrive retired to catalog entries). Enforced by `Catalog.Schema.Tests.ps1`.
+      optional-feature/registry change lives in the data-driven catalog under `config/` with
+      Id/**Action**/Description (What)/Rationale (Why)/**Citation**/**EvidenceGrade**/Reversible/
+      DefaultEnabled/Arch. **Evidence-grade gate**: a grade-3 (community/forum) entry MUST have
+      `DefaultEnabled=false`; entries missing Citation or EvidenceGrade fail CI. The change model is
+      generalized (removals + additive enables like WSL) and selected by `Profile`/`Toggles`/
+      `EnableCatalogId`/`DisableCatalogId` via an `Action` dispatcher — **no per-feature switches**
+      (RemoveEdge/RemoveOneDrive retired to catalog entries). Enforced by `Catalog.Schema.Tests.ps1`.
 - [x] **III. Testing Discipline** — PASS. Pester v5 + PSScriptAnalyzer planned; catalog
-  schema + evidence-grade lint tested; `ci.yml` runs on every commit/PR; test-first for new
-  public functions via mocked DISM/`reg`/`Enable-WindowsOptionalFeature`.
+      schema + evidence-grade lint tested; `ci.yml` runs on every commit/PR; test-first for new
+      public functions via mocked DISM/`reg`/`Enable-WindowsOptionalFeature`.
 - [x] **IV. Cross-Architecture Support** — PASS. Single code base; architecture is
-  `[ValidateSet('amd64','arm64')]` config, not hardcoded; arm64 built on native
-  `windows-11-arm` runner; arch-specific boot data (`efisys.bin`/`bootaa64.efi`), arch-scoped
-  catalog entries, and per-arch `Autounattend.xml` (`processorArchitecture`) handled explicitly.
+      `[ValidateSet('amd64','arm64')]` config, not hardcoded; arm64 built on native
+      `windows-11-arm` runner; arch-specific boot data (`efisys.bin`/`bootaa64.efi`), arch-scoped
+      catalog entries, and per-arch `Autounattend.xml` (`processorArchitecture`) handled explicitly.
 - [x] **V. Reproducibility & Local Parity** — PASS. Config-driven
-  (`config/build.config.psd1`), pinned Fido tag + declared tool/module versions; local
-  and CI both call `Invoke-IsoBuild`. No CI-only build path. Dependencies SHA-pinned and
-  auto-updated via `renovate.json5`.
+      (`config/build.config.psd1`), pinned Fido tag + declared tool/module versions; local
+      and CI both call `Invoke-IsoBuild`. No CI-only build path. Dependencies SHA-pinned and
+      auto-updated via `renovate.json5`.
 - [x] **VI. Safety & Reversibility** — PASS. All mutations `SupportsShouldProcess`
-  (`-WhatIf`), idempotent, scoped to working dirs/mounted image. Edge/OneDrive/WSL are
-  `DefaultEnabled=false` opt-in catalog entries; Recall & Widgets disable are in the default
-  profile per FR-007 — a deliberate, spec-mandated, reversible-tweak choice, documented in the
-  catalog. Grade-3 entries are opt-in only.
+      (`-WhatIf`), idempotent, scoped to working dirs/mounted image. Edge/OneDrive/WSL are
+      `DefaultEnabled=false` opt-in catalog entries; Recall & Widgets disable are in the default
+      profile per FR-007 — a deliberate, spec-mandated, reversible-tweak choice, documented in the
+      catalog. Grade-3 entries are opt-in only.
 - [x] **VII. Security & Input Validation + Supply-Chain Integrity & Provenance (v1.1.0)** —
-  PASS. No secrets in code/logs; edition/lang/release/arch/paths/catalog-ids validated;
-  downloaded ISO integrity-checked before servicing; media treated as untrusted; OWASP guidance
-  applied (array-arg DISM/Fido invocation, no shell-string injection). **Supply chain**: builds
-  emit SLSA provenance (`actions/attest-build-provenance`) + SHA256SUMS per ISO; a repo SBOM
-  (CycloneDX via `anchore/sbom-action`) and an Image BOM (`Export-ImageBom`, derived from the
-  RunReport with citation+grade + base-image version/hash + pinned tool versions) are published;
-  dependencies (incl. vendored Fido) are pinned and Renovate-updated; all Actions SHA-pinned;
-  optional Azure upload is secretless (OIDC).
+      PASS. No secrets in code/logs; edition/lang/release/arch/paths/catalog-ids validated;
+      downloaded ISO integrity-checked before servicing; media treated as untrusted; OWASP guidance
+      applied (array-arg DISM/Fido invocation, no shell-string injection). **Supply chain**: builds
+      emit SLSA provenance (`actions/attest-build-provenance`) + SHA256SUMS per ISO; a repo SBOM
+      (CycloneDX via `anchore/sbom-action`) and an Image BOM (`Export-ImageBom`, derived from the
+      RunReport with citation+grade + base-image version/hash + pinned tool versions) are published;
+      dependencies (incl. vendored Fido) are pinned and Renovate-updated; all Actions SHA-pinned;
+      optional Azure upload is secretless (OIDC).
 
 No unresolved FAILs. See **Complexity Tracking** for justified deviations (none blocking).
 
@@ -232,14 +233,14 @@ SLSA provenance + SHA256SUMS and a repo SBOM (Principle VII). Fido is isolated u
 > deviations/risks tracked for transparency, each with justification; none require waiving
 > a principle.
 
-| Item | Why Needed | Simpler Alternative Rejected Because |
-|------|------------|--------------------------------------|
-| `dism.exe` fallback alongside `Dism` module cmdlets | Some servicing operations lack full/parity module coverage across PS 5.1/7 | Module-only path leaves gaps (e.g. certain capability/ESD ops); a validated wrapper keeps behavior deterministic |
-| Recall & Widgets disabled in default profile (impactful tweaks ON by default) | FR-007 mandates it; both are reversible registry/policy tweaks, not component removal | Making them opt-in would violate the spec; they are documented + reversible, unlike Edge/OneDrive removal which stays opt-in |
-| Vendoring GPLv3 Fido into the repo | Reproducibility/pinning requires a fixed version; network fetch at build time is less deterministic | Downloading latest Fido at runtime breaks pinning (Principle V) and supply-chain hygiene (Principle VII) |
-| ADK/`oscdimg` external dependency | Only supported tool to author a bootable UEFI Windows ISO with correct boot data | No pure-PowerShell equivalent produces correctly bootable UEFI media |
-| `Action` dispatcher (`Invoke-CatalogEntry`) as an extra indirection | FR-024/025 require data-driven selection with no per-feature switches and additive actions (WSL) | One switch/parameter per feature explodes the surface and violates Principle II; a dispatcher isolates new Action types to one branch |
-| ADK-independent extra CI actions (attest-build-provenance, sbom-action, azure/login) | FR-028/029/030 + Principle VII require provenance, SBOM/BOM, and optional durable upload | Skipping them fails the supply-chain gate; they are SHA-pinned and Azure is optional/secretless |
+| Item                                                                                 | Why Needed                                                                                          | Simpler Alternative Rejected Because                                                                                                  |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `dism.exe` fallback alongside `Dism` module cmdlets                                  | Some servicing operations lack full/parity module coverage across PS 5.1/7                          | Module-only path leaves gaps (e.g. certain capability/ESD ops); a validated wrapper keeps behavior deterministic                      |
+| Recall & Widgets disabled in default profile (impactful tweaks ON by default)        | FR-007 mandates it; both are reversible registry/policy tweaks, not component removal               | Making them opt-in would violate the spec; they are documented + reversible, unlike Edge/OneDrive removal which stays opt-in          |
+| Vendoring GPLv3 Fido into the repo                                                   | Reproducibility/pinning requires a fixed version; network fetch at build time is less deterministic | Downloading latest Fido at runtime breaks pinning (Principle V) and supply-chain hygiene (Principle VII)                              |
+| ADK/`oscdimg` external dependency                                                    | Only supported tool to author a bootable UEFI Windows ISO with correct boot data                    | No pure-PowerShell equivalent produces correctly bootable UEFI media                                                                  |
+| `Action` dispatcher (`Invoke-CatalogEntry`) as an extra indirection                  | FR-024/025 require data-driven selection with no per-feature switches and additive actions (WSL)    | One switch/parameter per feature explodes the surface and violates Principle II; a dispatcher isolates new Action types to one branch |
+| ADK-independent extra CI actions (attest-build-provenance, sbom-action, azure/login) | FR-028/029/030 + Principle VII require provenance, SBOM/BOM, and optional durable upload            | Skipping them fails the supply-chain gate; they are SHA-pinned and Azure is optional/secretless                                       |
 
 ## Cross-Architecture & Runner Risk Notes
 

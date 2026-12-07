@@ -8,7 +8,7 @@
 
 **Input**: User description: "A PowerShell program that produces a debloated, customized Windows 11 installation image (ISO/WIM) for both amd64 and arm64. It downloads the base Windows 11 ISO using pbatard/Fido, mounts and services the image to remove bloatware provisioned apps and apply well-documented registry/settings tweaks, then repackages a bootable ISO. It runs both locally and in GitHub Actions, producing a compressed image artifact."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Produce a debloated Windows 11 image locally (Priority: P1)
 
@@ -170,7 +170,7 @@ already-applied changes and produces an equivalent image.
 - What happens when a requested edition/language/release combination is unavailable from the
   download source? The build stops with a clear message listing what was requested.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -271,7 +271,7 @@ already-applied changes and produces an equivalent image.
 - **FR-031**: The repository MUST use an automated dependency update mechanism (Renovate) that
   covers GitHub Actions (SHA-pinned) and the vendored Fido version.
 
-### Key Entities *(include if data involved)*
+### Key Entities _(include if data involved)_
 
 - **Build Configuration**: The user-controllable inputs for a build — edition, display language,
   Windows release/version, target architecture(s), the selected app-removal set, the selected
@@ -296,7 +296,7 @@ already-applied changes and produces an equivalent image.
 - **Run Report**: The auditable record of a single build — which catalog entries were applied,
   which were skipped and why, the resolved configuration, and the produced artifact reference.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

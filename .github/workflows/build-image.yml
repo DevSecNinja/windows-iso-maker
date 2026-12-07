@@ -1,3 +1,4 @@
+---
 name: Build Windows 11 Image
 
 # Release image build. Runs MANUALLY only (workflow_dispatch) — NEVER on push/PR
@@ -17,7 +18,8 @@ on:
   workflow_dispatch:
     inputs:
       edition:
-        description: 'Windows edition. Home builds from the auto-downloaded consumer ISO; every other edition (Pro/Education/Enterprise/...) needs a business ISO URL below.'
+        description: 'Windows edition. Home builds from the auto-downloaded consumer ISO; every other edition (Pro/Education/Enterprise/...)
+          needs a business ISO URL below.'
         type: string
         default: 'Home'
       language:
@@ -29,11 +31,13 @@ on:
         type: string
         default: 'latest'
       iso_url_amd64:
-        description: 'URL to a business (volume) amd64 base ISO. REQUIRED for non-Home amd64 builds (Fido cannot fetch it); ignored for Home. Prefer a short-lived SAS URL.'
+        description: 'URL to a business (volume) amd64 base ISO. REQUIRED for non-Home amd64 builds (Fido cannot fetch it);
+          ignored for Home. Prefer a short-lived SAS URL.'
         type: string
         default: ''
       iso_url_arm64:
-        description: 'URL to a business (volume) arm64 base ISO. REQUIRED for non-Home arm64 builds; ignored for Home. Prefer a short-lived SAS URL.'
+        description: 'URL to a business (volume) arm64 base ISO. REQUIRED for non-Home arm64 builds; ignored for Home. Prefer
+          a short-lived SAS URL.'
         type: string
         default: ''
       profile:
@@ -63,7 +67,8 @@ on:
         type: boolean
         default: false
       use_generic_product_key:
-        description: 'Bake the edition''s generic/default key instead of a specific key. Mutually exclusive with the WINDOWS_PRODUCT_KEY secret (generic wins if both are set).'
+        description: 'Bake the edition''s generic/default key instead of a specific key. Mutually exclusive with the WINDOWS_PRODUCT_KEY
+          secret (generic wins if both are set).'
         type: boolean
         default: false
       account_mode:
@@ -74,21 +79,23 @@ on:
           - entra
         default: 'local'
       hypervisor:
-        description: 'Hypervisor for the opt-in boot test (only used when boot_test=true). VMware gives WinPE real DNS for 24H2+ ConX/product-key validation; Hyper-V is the default.'
+        description: 'Hypervisor for the opt-in boot test (only used when boot_test=true). VMware gives WinPE real DNS for
+          24H2+ ConX/product-key validation; Hyper-V is the default.'
         type: choice
         options:
           - HyperV
           - VMware
         default: 'HyperV'
       keep_boot_test_vm:
-        description: 'Keep the boot-test VM after the run instead of deleting it (only used when boot_test=true; for manual inspection).'
+        description: 'Keep the boot-test VM after the run instead of deleting it (only used when boot_test=true; for manual
+          inspection).'
         type: boolean
         default: false
 
 permissions:
   contents: read
-  id-token: write        # OIDC for provenance attestation + azure/login
-  attestations: write    # actions/attest-build-provenance
+  id-token: write # OIDC for provenance attestation + azure/login
+  attestations: write # actions/attest-build-provenance
 
 jobs:
   build:
@@ -101,7 +108,7 @@ jobs:
           - arch: amd64
             runs-on: windows-latest
           - arch: arm64
-            runs-on: windows-11-arm   # native Windows-on-ARM runner (FR-004, Principle IV)
+            runs-on: windows-11-arm # native Windows-on-ARM runner (FR-004, Principle IV)
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -299,7 +306,8 @@ jobs:
             out/*.iso
 
       - name: Azure login (federated OIDC; only when storage vars are configured)
-        if: ${{ inputs.skip_heavy_build == false && vars.AZURE_STORAGE_ACCOUNT != '' && vars.AZURE_STORAGE_CONTAINER != '' }}
+        if: ${{ inputs.skip_heavy_build == false && vars.AZURE_STORAGE_ACCOUNT != '' && vars.AZURE_STORAGE_CONTAINER != ''
+          }}
         uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2.3.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -307,7 +315,8 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Upload artifacts to Azure Blob (durable off-box storage)
-        if: ${{ inputs.skip_heavy_build == false && vars.AZURE_STORAGE_ACCOUNT != '' && vars.AZURE_STORAGE_CONTAINER != '' }}
+        if: ${{ inputs.skip_heavy_build == false && vars.AZURE_STORAGE_ACCOUNT != '' && vars.AZURE_STORAGE_CONTAINER != ''
+          }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'

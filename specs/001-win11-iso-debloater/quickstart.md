@@ -10,15 +10,15 @@ References: [plan.md](./plan.md) · [data-model.md](./data-model.md) ·
 
 ## Prerequisites
 
-| Requirement | Why | Check |
-|-------------|-----|-------|
-| Windows 10/11 host | Offline servicing needs the Windows image stack (Assumptions) | `[Environment]::OSVersion` |
-| **Administrator** rights | Mount/service media (FR-011, FR-019) | `Test-IsAdministrator` |
-| PowerShell 7+ (`pwsh`) recommended; 5.1 supported | Primary/secondary runtimes | `$PSVersionTable.PSVersion` |
-| Windows ADK **Deployment Tools** (`oscdimg`) | Bootable ISO authoring (research §5) | `Get-Command oscdimg.exe` |
-| Pester v5 + PSScriptAnalyzer | Tests/lint | `Get-Module Pester,PSScriptAnalyzer -ListAvailable` |
-| ~30+ GB free disk | ISO + extract + mount + output (Constraints) | `Get-PSDrive` |
-| Network to Microsoft | Fido download (FR-001) | — |
+| Requirement                                       | Why                                                           | Check                                               |
+| ------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------- |
+| Windows 10/11 host                                | Offline servicing needs the Windows image stack (Assumptions) | `[Environment]::OSVersion`                          |
+| **Administrator** rights                          | Mount/service media (FR-011, FR-019)                          | `Test-IsAdministrator`                              |
+| PowerShell 7+ (`pwsh`) recommended; 5.1 supported | Primary/secondary runtimes                                    | `$PSVersionTable.PSVersion`                         |
+| Windows ADK **Deployment Tools** (`oscdimg`)      | Bootable ISO authoring (research §5)                          | `Get-Command oscdimg.exe`                           |
+| Pester v5 + PSScriptAnalyzer                      | Tests/lint                                                    | `Get-Module Pester,PSScriptAnalyzer -ListAvailable` |
+| ~30+ GB free disk                                 | ISO + extract + mount + output (Constraints)                  | `Get-PSDrive`                                       |
+| Network to Microsoft                              | Fido download (FR-001)                                        | —                                                   |
 
 `Test-BuildPrerequisite` performs these checks and fails fast with actionable messages
 before any destructive work (FR-019).
@@ -36,6 +36,7 @@ Invoke-Pester -Path ./tests -Output Detailed
 ```
 
 **Expected**:
+
 - PSScriptAnalyzer reports zero errors.
 - Pester passes, including `Catalog.Schema.Tests.ps1` — every catalog entry has an `Action`,
   `Description`, `Rationale`, a `Citation` (or `Unverified` + `DefaultEnabled=false`), and an
@@ -52,8 +53,9 @@ Invoke-Pester -Path ./tests -Output Detailed
 ```
 
 **Expected**:
-- A RunReport with `Outcome = Preview` lists every app it *would* remove and every tweak it
-  *would* apply.
+
+- A RunReport with `Outcome = Preview` lists every app it _would_ remove and every tweak it
+  _would_ apply.
 - **No** ISO is downloaded/built and no media is modified (SC-006).
 
 ---
@@ -66,6 +68,7 @@ Invoke-Pester -Path ./tests -Output Detailed
 ```
 
 **Expected** (SC-001, FR-005, FR-007, FR-008, FR-020):
+
 - Downloads Windows 11 **Pro / en-US / latest**; integrity verified before servicing.
 - Default provisioned bloatware removed; **Recall** and **Widgets** disabled.
 - **Edge** and **OneDrive** remain present (opt-in OFF by default).
@@ -100,6 +103,7 @@ passed as last-mile overrides.
 ```
 
 **Expected**:
+
 - Image built in the selected language.
 - Edge and OneDrive **removed** (their catalog entries are `DefaultEnabled=false`, enabled
   here); each removal recorded in the RunReport with citation and reversibility note
@@ -124,6 +128,7 @@ zero additional changes; output is equivalent.
 Manually dispatch `build-image.yml` from the Actions tab.
 
 **Expected** (SC-002, FR-004, FR-012, FR-015):
+
 - The workflow runs **only** on manual dispatch (a plain push does not trigger it).
 - Two named, compressed artifacts are produced — one per architecture.
 - The **arm64** artifact is built on the native `windows-11-arm` runner.
@@ -151,6 +156,7 @@ Get-Content ./out/image-bom.md
 ```
 
 **Expected**:
+
 - `Autounattend.xml` at the ISO root has the correct `processorArchitecture`, skips OOBE, and
   (by default) bypasses the MS-account requirement + creates a local account (SC-…, FR-027).
 - `SHA256SUMS` lists the produced ISO's hash; in CI, `gh attestation verify` returns a positive
@@ -162,14 +168,14 @@ Get-Content ./out/image-bom.md
 
 ## Failure-path checks — validates edge cases / FR-019, FR-020
 
-| Trigger | Expected |
-|---------|----------|
-| Run without admin | Fails fast before touching media, actionable message |
-| Missing `oscdimg`/ADK | Fails fast naming the missing tool |
-| Insufficient disk | Detected and reported before destructive work |
-| Corrupt/failed download | Build stops; does not service a corrupt source |
-| Catalog entry not present in edition/arch | Recorded `NotApplicable`, build continues (FR-021) |
-| Interruption mid-build | Cleanup (dismount/discard, unload hives); no corrupt output presented as success (FR-005) |
+| Trigger                                   | Expected                                                                                  |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Run without admin                         | Fails fast before touching media, actionable message                                      |
+| Missing `oscdimg`/ADK                     | Fails fast naming the missing tool                                                        |
+| Insufficient disk                         | Detected and reported before destructive work                                             |
+| Corrupt/failed download                   | Build stops; does not service a corrupt source                                            |
+| Catalog entry not present in edition/arch | Recorded `NotApplicable`, build continues (FR-021)                                        |
+| Interruption mid-build                    | Cleanup (dismount/discard, unload hives); no corrupt output presented as success (FR-005) |
 
 ---
 

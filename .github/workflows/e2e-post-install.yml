@@ -1,3 +1,4 @@
+---
 name: E2E Post-install
 
 # End-to-end validation of the online post-install path (post-install.ps1 ->

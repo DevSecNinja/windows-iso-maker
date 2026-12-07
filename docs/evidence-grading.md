@@ -1,14 +1,14 @@
 # Evidence grading
 
 Every change in the catalog carries an `EvidenceGrade` in addition to its mandatory
-`Citation`. This makes the *confidence* behind each tweak explicit and auditable
+`Citation`. This makes the _confidence_ behind each tweak explicit and auditable
 (Constitution Principle II v1.1.0, FR-026).
 
-| Grade | Source | Examples | May be default-enabled? |
-|:-----:|--------|----------|:-----------------------:|
-| **1** | Official Microsoft documentation | Microsoft Learn, KB articles, official policy docs | Yes |
-| **2** | Reputable third-party website / vendor | Well-known vendor docs, established technical sites | Yes |
-| **3** | Community / forum post | Forum threads, blog comments, gists | **No — opt-in only** |
+| Grade | Source                                 | Examples                                            | May be default-enabled? |
+| :---: | -------------------------------------- | --------------------------------------------------- | :---------------------: |
+| **1** | Official Microsoft documentation       | Microsoft Learn, KB articles, official policy docs  |           Yes           |
+| **2** | Reputable third-party website / vendor | Well-known vendor docs, established technical sites |           Yes           |
+| **3** | Community / forum post                 | Forum threads, blog comments, gists                 |  **No — opt-in only**   |
 
 ## The rule
 

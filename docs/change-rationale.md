@@ -51,9 +51,9 @@ new code path or parameter** (FR-024/FR-025).
 A `SetRegistry` target requires `Hive` / `Path` / `Name` / `Kind` / `Value` and accepts two
 optional keys:
 
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `Operation` | `'Set'` | `'Delete'` removes the value instead of writing it. |
+| Key               | Default  | Meaning                                                                                                                           |
+| ----------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `Operation`       | `'Set'`  | `'Delete'` removes the value instead of writing it.                                                                               |
 | `OnlyIfKeyExists` | `$false` | `$true` = only write when the key already exists; otherwise the entry is reported `NotApplicable` and the key is **not** created. |
 
 `OnlyIfKeyExists` exists for third-party/OEM components a clean Windows image does not contain —
@@ -69,7 +69,7 @@ rather than during the offline build.
 > **Control sets:** `SYSTEM`-hive paths are authored against `ControlSet001` because the offline
 > hive loaded from the image has no `CurrentControlSet` — that symlink only exists once Windows
 > boots. The online post-install applier rewrites the `ControlSet001\` prefix to
-> `CurrentControlSet\` (`Resolve-OnlineRegistryPath`), so it always writes to the *active* control
+> `CurrentControlSet\` (`Resolve-OnlineRegistryPath`), so it always writes to the _active_ control
 > set even when that is not `ControlSet001` (e.g. after a Last Known Good rollback).
 
 ### `RegisterScheduledTask` — settings that must survive new devices
@@ -79,7 +79,7 @@ yet when the change is made:
 
 - **Mouse scroll direction** (`FlipFlopWheel`) is stored **per device instance** under
   `SYSTEM\...\Enum\HID\<instance>\Device Parameters`. There is no machine-wide equivalent —
-  Windows' own *Scrolling direction* toggle writes that same per-device value. So writing it once
+  Windows' own _Scrolling direction_ toggle writes that same per-device value. So writing it once
   only reaches the mice enumerated at that moment; a mouse paired next week keeps the driver
   default and scrolls the other way.
 
@@ -99,13 +99,13 @@ Target = @{
 }
 ```
 
-| Key | Required | Meaning |
-| --- | --- | --- |
-| `TaskName` | yes | Task name, created inside the shared `\WindowsIsoMaker` Task Scheduler folder. |
-| `Script` | yes | The payload, run by `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File`. Parsed by the schema tests, so a syntax error is a merge-blocking failure rather than a task that fails silently forever. |
-| `ScriptName` | no | Payload filename under `%ProgramData%\WindowsIsoMaker\Tasks` (defaults to `<Id>.ps1`). |
-| `TaskFolder` | no | Overrides the `\WindowsIsoMaker` folder. |
-| `Triggers` | yes | One or more of `Event` (needs `Log`, `Source`, `EventId`), `Logon`, `Boot`; each accepts an optional `Delay` (xs:duration). |
+| Key          | Required | Meaning                                                                                                                                                                                                                        |
+| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TaskName`   | yes      | Task name, created inside the shared `\WindowsIsoMaker` Task Scheduler folder.                                                                                                                                                 |
+| `Script`     | yes      | The payload, run by `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File`. Parsed by the schema tests, so a syntax error is a merge-blocking failure rather than a task that fails silently forever. |
+| `ScriptName` | no       | Payload filename under `%ProgramData%\WindowsIsoMaker\Tasks` (defaults to `<Id>.ps1`).                                                                                                                                         |
+| `TaskFolder` | no       | Overrides the `\WindowsIsoMaker` folder.                                                                                                                                                                                       |
+| `Triggers`   | yes      | One or more of `Event` (needs `Log`, `Source`, `EventId`), `Logon`, `Boot`; each accepts an optional `Delay` (xs:duration).                                                                                                    |
 
 Tasks run as **SYSTEM**: they configure machine state and must work with nobody signed in. That
 also keeps them off the interactive desktop, so they can never flash a console window at the user.
@@ -133,11 +133,11 @@ That is why there is no display-arrangement entry.
   granting `BUILTIN\Users` write access, which is enough for a standard user to pre-create a
   payload, become its `CREATOR OWNER`, and rewrite it later — code execution as SYSTEM. The
   appliers therefore break inheritance and apply an explicit DACL (SYSTEM + Administrators full
-  control, Users read and execute) *after* writing.
+  control, Users read and execute) _after_ writing.
 - **A SYSTEM task is only visible elevated.** `schtasks /query` as a normal user reports
-  *Access is denied* rather than "not found".
+  _Access is denied_ rather than "not found".
 
-The two paths differ only in *when* the task is registered:
+The two paths differ only in _when_ the task is registered:
 
 - **Post-install** ([`Register-OnlineScheduledTask`](../src/WindowsIsoMaker/Private/Invoke-OnlinePostInstall.ps1))
   registers it immediately and runs it once, so devices already attached converge straight away.
@@ -157,7 +157,7 @@ Remove-Item "$env:ProgramData\WindowsIsoMaker\Tasks\Set-ReverseMouseScroll.ps1*"
 ### `RunAfter` — ordering between entries
 
 Most changes are independent, so the catalog is applied in authoring order. Where sequence
-*changes the outcome*, an entry declares its prerequisites instead of relying on where it happens
+_changes the outcome_, an entry declares its prerequisites instead of relying on where it happens
 to sit in the file:
 
 ```powershell
@@ -191,7 +191,7 @@ Self-references and dependency cycles are rejected at load time.
 The motivating case is **first-logon `RunOnce` commands**. `reg-region-format-nl` runs
 `Set-Culture`, which rewrites the whole `HKCU\Control Panel\International` key from the locale
 defaults, so `reg-number-format-us-first-logon` has to restore the US number separators (which keep
-Excel on a comma CSV delimiter) *after* it. Windows does not contractually document the order in
+Excel on a comma CSV delimiter) _after_ it. Windows does not contractually document the order in
 which `RunOnce` values execute, so that entry is ordered belt-and-braces: `RunAfter` guarantees its
 value is **written** last (which wins if execution follows enumeration/write order), and its value
 name `!WimZzNumberFormatUS` sorts after `!WimRegionFormatNL` (which wins if execution follows
@@ -213,11 +213,11 @@ $cs = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop
 }
 ```
 
-| Field | Required | Meaning |
-| --- | --- | --- |
-| `Script` | yes | PowerShell evaluated on the live target machine; its **last** emitted object is coerced to a boolean. Must be read-only detection (it also runs under `-WhatIf`). |
-| `Description` | yes | Plain-English statement of the requirement, surfaced verbatim in the `NotApplicable` reason in the run report / Image BOM. |
-| `Citation` | no | Authoritative source for the detection method. |
+| Field         | Required | Meaning                                                                                                                                                           |
+| ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Script`      | yes      | PowerShell evaluated on the live target machine; its **last** emitted object is coerced to a boolean. Must be read-only detection (it also runs under `-WhatIf`). |
+| `Description` | yes      | Plain-English statement of the requirement, surfaced verbatim in the `NotApplicable` reason in the run report / Image BOM.                                        |
+| `Citation`    | no       | Authoritative source for the detection method.                                                                                                                    |
 
 A `Condition` describes **the machine the image will run on**, so the two paths deliberately differ:
 
@@ -239,7 +239,7 @@ meant for because detection broke. The logic lives in
 
 See `reg-power-button-no-action-ac` / `-dc` for a worked example: on Surface Laptops the power
 button sits next to Delete, so an accidental press sleeps the machine; the entries set the
-documented power-button action to *Take no action* and are a no-op on every other machine.
+documented power-button action to _Take no action_ and are a no-op on every other machine.
 
 ## Selecting changes
 

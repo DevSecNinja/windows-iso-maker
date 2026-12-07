@@ -37,7 +37,7 @@ pinned by commit SHA and kept current by Renovate (Principle VII, FR-031).
 - **Home vs business ISO**: Only **Home** downloads its base ISO via Fido. Every other edition
   (Pro/Education/Enterprise/…) needs a **business/volume** ISO that Fido cannot fetch, so you must
   supply a URL: `iso_url_amd64` and/or `iso_url_arm64` (a business ISO is architecture-specific, and
-  the matrix builds both arches — each leg checks *its* URL). The workflow downloads that ISO and
+  the matrix builds both arches — each leg checks _its_ URL). The workflow downloads that ISO and
   passes it to `build.ps1 -IsoPath`. Prefer a short-lived SAS URL; `workflow_dispatch` inputs are
   not masked. In `skip_heavy_build` (preview) mode the URL is optional (no build happens).
 - **Product key (optional secret)**: CI ships **no product key by default** — a keyless build
@@ -49,9 +49,9 @@ pinned by commit SHA and kept current by Renovate (Principle VII, FR-031).
 - **Permissions** (least privilege): `contents: read`, plus `id-token: write` and
   `attestations: write` for provenance/OIDC.
 - **Matrix**:
-  | `arch` | `runs-on` |
-  |--------|-----------|
-  | `amd64` | `windows-latest` |
+  | `arch`  | `runs-on`                                |
+  | ------- | ---------------------------------------- |
+  | `amd64` | `windows-latest`                         |
   | `arm64` | `windows-11-arm` (native Windows-on-ARM) |
 - **Per-leg steps**: checkout → **validate inputs (pre-flight, fail fast)** → install Windows ADK
   Deployment Tools (`oscdimg`) → verify free disk (fail fast) → download business base ISO (non-Home
