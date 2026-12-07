@@ -1,0 +1,2 @@
+# Broadcom's support portal blocks bots (403), though it loads in a browser.
+^https://support\.broadcom\.com/
