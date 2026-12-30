@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   lint-and-test:
-    name: Lint & Test (Pester v5 + PSScriptAnalyzer)
+    name: Lint & Test (Pester + PSScriptAnalyzer)
     runs-on: windows-latest
     steps:
       - name: Checkout
